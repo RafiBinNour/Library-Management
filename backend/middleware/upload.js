@@ -6,7 +6,10 @@ const crypto = require('crypto');
 const multer = require('multer');
 const { AppError } = require('./errorHandler');
 
-const UPLOAD_ROOT = path.join(__dirname, '..', '..', 'uploads');
+const IS_SERVERLESS = Boolean(process.env.VERCEL);
+const UPLOAD_ROOT = IS_SERVERLESS
+  ? path.join('/tmp', 'uploads')
+  : path.join(__dirname, '..', '..', 'uploads');
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -66,6 +69,7 @@ function removeUploadedFile(publicPath) {
 }
 
 module.exports = {
+  UPLOAD_ROOT,
   uploadBookCover: createImageUpload('book-covers'),
   uploadAvatar: createImageUpload('avatars'),
   uploadLogo: createImageUpload('logos'),

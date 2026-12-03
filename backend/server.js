@@ -4,6 +4,7 @@ require('dotenv').config();
 
 const path = require('path');
 const express = require('express');
+const mongoose = require('mongoose');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -13,6 +14,7 @@ const rateLimit = require('express-rate-limit');
 const { connectDatabase } = require('./config/database');
 const { sanitizeInput } = require('./middleware/sanitize');
 const { requireApiAuth, requirePageAuth, redirectIfAuthenticated } = require('./middleware/auth');
+const { UPLOAD_ROOT } = require('./middleware/upload');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const authRoutes = require('./routes/authRoutes');
@@ -29,7 +31,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const app = express();
 
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
+const UPLOADS_DIR = UPLOAD_ROOT;
 
 // Trust reverse proxies (e.g. Nginx, cloud deployments)
 app.set('trust proxy', 1);
@@ -98,20 +100,43 @@ app.use('/api', apiLimiter);
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
+  res.json({
+    success: true,
+    status: 'ok',
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    timestamp: new Date().toISOString(),
+  });
 });
 
+// Ensure MongoDB connection is active for serverless (Vercel) & cold-start API requests
+async function ensureDatabase(_req, res, next) {
+  if (process.env.NODE_ENV === 'test' && !process.env.MONGODB_URI) {
+    return next();
+  }
+  try {
+    await connectDatabase();
+    return next();
+  } catch (err) {
+    return res.status(503).json({
+      success: false,
+      message:
+        'Database connection failed. Ensure MONGODB_URI is set and MongoDB Atlas allows connections.',
+      ...(process.env.NODE_ENV !== 'production' ? { details: err.message } : {}),
+    });
+  }
+}
+
 // REST API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/books', bookRoutes);
-app.use('/api/categories', categoryRoutes);
-app.use('/api/authors', authorRoutes);
-app.use('/api/members', memberRoutes);
-app.use('/api/transactions', transactionRoutes);
-app.use('/api/reports', reportRoutes);
-app.use('/api/settings', settingsRoutes);
-app.use('/api/notifications', notificationRoutes);
+app.use('/api/auth', ensureDatabase, authRoutes);
+app.use('/api/dashboard', ensureDatabase, dashboardRoutes);
+app.use('/api/books', ensureDatabase, bookRoutes);
+app.use('/api/categories', ensureDatabase, categoryRoutes);
+app.use('/api/authors', ensureDatabase, authorRoutes);
+app.use('/api/members', ensureDatabase, memberRoutes);
+app.use('/api/transactions', ensureDatabase, transactionRoutes);
+app.use('/api/reports', ensureDatabase, reportRoutes);
+app.use('/api/settings', ensureDatabase, settingsRoutes);
+app.use('/api/notifications', ensureDatabase, notificationRoutes);
 
 // Uploaded media assets (owner-protected)
 app.use(

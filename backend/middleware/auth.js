@@ -2,6 +2,7 @@
 
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
+const { connectDatabase } = require('../config/database');
 
 const COOKIE_NAME = 'rbn_owner_token';
 
@@ -29,15 +30,20 @@ function signAuthToken(admin, rememberMe = false) {
   );
 }
 
+function isSecureCookie() {
+  return (
+    process.env.COOKIE_SECURE === 'true' ||
+    ((process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL)) &&
+      process.env.COOKIE_SECURE !== 'false')
+  );
+}
+
 function setAuthCookie(res, token, rememberMe = false) {
   const maxAgeMs = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
-  const isSecure =
-    process.env.COOKIE_SECURE === 'true' ||
-    (process.env.NODE_ENV === 'production' && process.env.COOKIE_SECURE !== 'false');
 
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: isSecure,
+    secure: isSecureCookie(),
     sameSite: 'lax',
     maxAge: maxAgeMs,
     path: '/',
@@ -47,6 +53,7 @@ function setAuthCookie(res, token, rememberMe = false) {
 function clearAuthCookie(res) {
   res.clearCookie(COOKIE_NAME, {
     httpOnly: true,
+    secure: isSecureCookie(),
     sameSite: 'lax',
     path: '/',
   });
@@ -59,6 +66,9 @@ async function resolveAdminFromRequest(req) {
   try {
     const payload = jwt.verify(token, getJwtSecret());
     if (!payload || payload.role !== 'owner' || !payload.sub) return null;
+    if (process.env.NODE_ENV !== 'test' || process.env.MONGODB_URI) {
+      await connectDatabase();
+    }
     const admin = await Admin.findById(payload.sub);
     if (!admin || admin.role !== 'owner') return null;
     return admin;
