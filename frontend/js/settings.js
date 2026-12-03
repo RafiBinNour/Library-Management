@@ -56,6 +56,8 @@ App.registerPage('/settings.html', async () => {
 
   function hydrateSettings(s) {
     document.getElementById('set-libraryName').value = s.libraryName || '';
+    document.getElementById('set-librarySubtitle').value =
+      s.librarySubtitle !== undefined ? s.librarySubtitle : 'LIBRARY WORKSPACE';
     document.getElementById('set-contactNumber').value = s.contactNumber || '';
     document.getElementById('set-email').value = s.email || '';
     document.getElementById('set-address').value = s.address || '';
@@ -112,6 +114,12 @@ App.registerPage('/settings.html', async () => {
       sideEl.title = draft;
       sideEl.style.fontSize = draft.length > 16 ? '15px' : draft.length > 11 ? '17px' : '';
     }
+  });
+
+  // Live visual preview of Brand Subtitle in sidebar while typing (persisted on Save)
+  document.getElementById('set-librarySubtitle').addEventListener('input', (e) => {
+    const tagEl = document.getElementById('sidebar-brand-subtitle');
+    if (tagEl) tagEl.textContent = e.target.value.trim();
   });
 
   document.getElementById('set-libraryLogo').addEventListener('change', (e) => {

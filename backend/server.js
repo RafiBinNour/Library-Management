@@ -141,7 +141,17 @@ app.use('/api/reports', ensureDatabase, reportRoutes);
 app.use('/api/settings', ensureDatabase, settingsRoutes);
 app.use('/api/notifications', ensureDatabase, notificationRoutes);
 
-// Uploaded media assets (owner-protected)
+// Public non-sensitive library logo so the login screen displays the custom logo too
+app.use(
+  '/uploads/logos',
+  express.static(path.join(UPLOADS_DIR, 'logos'), {
+    dotfiles: 'deny',
+    index: false,
+    maxAge: '1d',
+  })
+);
+
+// Uploaded media assets (owner-protected: book covers & avatars)
 app.use(
   '/uploads',
   requireApiAuth,
