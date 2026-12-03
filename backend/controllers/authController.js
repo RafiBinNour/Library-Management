@@ -5,6 +5,7 @@ const LibrarySettings = require('../models/LibrarySettings');
 const { signAuthToken, setAuthCookie, clearAuthCookie } = require('../middleware/auth');
 const { AppError } = require('../middleware/errorHandler');
 const { toPublicUploadPath, removeUploadedFile } = require('../middleware/upload');
+const { ensureOwnerBootstrapped } = require('../services/bootstrapService');
 
 function serializeAdmin(admin) {
   return {
@@ -29,6 +30,9 @@ async function login(req, res, next) {
     if (!identifier || !password) {
       throw new AppError('Please enter your username/email and password.', 400);
     }
+
+    // Auto-initialize the single owner account from env vars on a fresh database
+    await ensureOwnerBootstrapped();
 
     const admin = await Admin.findOne({
       $or: [{ username: identifier }, { email: identifier }],
