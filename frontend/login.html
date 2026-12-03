@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Owner Sign In — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/auth.js"></script>
+</head>
+
+<body class="login-body">
+  <section class="login-showcase" aria-label="Workspace introduction">
+    <div class="brand">
+      <span class="brand-mark">
+        <i data-lucide="book-open"></i>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">RBN's</span>
+        <small>LIBRARY WORKSPACE</small>
+      </span>
+    </div>
+
+    <div class="login-showcase-content">
+      <span class="login-showcase-badge">
+        <i data-lucide="shield-check" style="width:14px;height:14px"></i>
+        Owner Console
+      </span>
+      <h1>A calmer, smarter way to run your library.</h1>
+      <p>
+        Manage programming &amp; technical collections, members, lending transactions,
+        returns, and MongoDB-backed analytics from one refined workspace.
+      </p>
+
+      <div class="login-highlights">
+        <div class="login-highlight-item">
+          <i data-lucide="database"></i>
+          <span>Live MongoDB inventory with atomic copy tracking</span>
+        </div>
+        <div class="login-highlight-item">
+          <i data-lucide="code-2"></i>
+          <span>Programming &amp; Technology-first catalogue architecture</span>
+        </div>
+        <div class="login-highlight-item">
+          <i data-lucide="lock"></i>
+          <span>Private owner-only workspace secured with HTTP-only cookies</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-showcase-footer">
+      RBN's Library Workspace · Owner Administration Portal
+    </div>
+  </section>
+
+  <main class="login-panel">
+    <div class="login-card page-enter">
+      <div class="login-card-header">
+        <div class="eyebrow">OWNER AUTHENTICATION</div>
+        <h2>Welcome back, Librarian</h2>
+        <p>Sign in with your owner account to manage RBN's Library Workspace.</p>
+      </div>
+
+      <div id="login-error" class="form-error" role="alert" hidden></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="identifier">Username or Email</label>
+            <input
+              id="identifier"
+              name="identifier"
+              type="text"
+              class="input"
+              placeholder="e.g. admin or owner@library.com"
+              autocomplete="username"
+              required
+            >
+          </div>
+
+          <div class="form-group full">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                class="input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+              <button
+                type="button"
+                id="toggle-password"
+                class="password-toggle"
+                aria-label="Show password"
+              >
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="rememberMe" name="rememberMe">
+              <span>Keep me signed in on this browser (30 days)</span>
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-top:22px">
+          <button type="submit" id="login-submit" class="btn btn-block">
+            <i data-lucide="log-in"></i>
+            Sign in to Workspace
+          </button>
+        </div>
+      </form>
+
+      <div class="login-notice">
+        <i data-lucide="info"></i>
+        <span>
+          This portal is restricted to the Library Owner. Member accounts and public registration are disabled by design.
+        </span>
+      </div>
+    </div>
+  </main>
+</body>
+
+</html>
