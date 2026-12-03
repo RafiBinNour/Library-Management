@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Authors — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/authors.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">WRITERS &amp; THINKERS</div>
+          <h1>Authors</h1>
+          <p>Maintain author biographies, countries, and explore all books written by each author.</p>
+        </div>
+        <div class="page-head-actions">
+          <button type="button" class="btn" id="add-author-btn">
+            <i data-lucide="plus"></i> Add Author
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-input-wrap toolbar-grow">
+          <i data-lucide="search"></i>
+          <input type="search" id="author-search" class="input" placeholder="Search authors by name, country, or biography...">
+        </div>
+      </div>
+
+      <div class="cards-grid" id="authors-grid">
+        <div class="card"><div class="empty-state"><p>Loading authors...</p></div></div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

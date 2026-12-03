@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Categories — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/categories.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">TAXONOMY &amp; PRIORITY TECH</div>
+          <h1>Categories</h1>
+          <p>Programming Languages, Software Development, Advanced Technology, and General disciplines.</p>
+        </div>
+        <div class="page-head-actions">
+          <button type="button" class="btn btn-secondary" id="seed-categories-btn">
+            <i data-lucide="sparkles"></i> Load Standard Tech &amp; Library Categories
+          </button>
+          <button type="button" class="btn" id="add-category-btn">
+            <i data-lucide="plus"></i> New Category
+          </button>
+        </div>
+      </div>
+
+      <div class="tabs" id="category-group-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-group="all">All Categories</button>
+        <button type="button" class="tab-btn" data-group="Programming Languages">Programming Languages</button>
+        <button type="button" class="tab-btn" data-group="Software Development">Software Development</button>
+        <button type="button" class="tab-btn" data-group="Advanced Technology">Advanced Technology</button>
+        <button type="button" class="tab-btn" data-group="Other Categories">Other Categories</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-input-wrap toolbar-grow">
+          <i data-lucide="search"></i>
+          <input type="search" id="category-search" class="input" placeholder="Search categories by name or description...">
+        </div>
+      </div>
+
+      <div class="cards-grid" id="categories-grid">
+        <div class="card"><div class="empty-state"><p>Loading categories...</p></div></div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
