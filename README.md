@@ -263,8 +263,12 @@ This repository includes `vercel.json` and `api/index.js` so Express and `fronte
    - `JWT_SECRET` — a random 32+ character string
    - `NODE_ENV=production`
    - `COOKIE_SECURE=true`
-3. Run `npm run seed:admin` **once** locally pointing `.env`'s `MONGODB_URI` to the same MongoDB Atlas cluster so the initial owner account, settings, and 63 categories are created in the database.
-4. Redeploy on Vercel.
+   - `ADMIN_EMAIL` — your owner login email (e.g., your Gmail address)
+   - `ADMIN_PASSWORD` — your owner login password (minimum 8 characters)
+   - `ADMIN_NAME` *(optional)* — display name (e.g., `Library Admin`)
+   - `ADMIN_USERNAME` *(optional)* — username (defaults to the part before `@` of `ADMIN_EMAIL`)
+3. Redeploy on Vercel and sign in directly with your `ADMIN_EMAIL` and `ADMIN_PASSWORD`. On the first login to a fresh database, the backend automatically hashes your password into MongoDB, creates `LibrarySettings`, and seeds all 63 Programming & Library categories (no local CLI seed step required).
+   - If you ever need to reset the existing owner's credentials from Vercel Environment Variables later, temporarily set `ADMIN_SYNC_FROM_ENV=true`, redeploy, sign in once, and then remove or set it back to `false`.
 
 > **Note on Uploaded Images on Vercel:** Vercel's serverless filesystem is read-only outside `/tmp`, so uploaded book covers/avatars/logos use `/tmp/uploads` (ephemeral across cold starts). For permanent local-disk image storage, deploy on a persistent Node host such as Render, Railway, or a VPS.
 
