@@ -70,6 +70,7 @@ const DEFAULT_CATEGORIES = [
   { name: 'History', group: 'Other Categories', icon: 'scroll-text', description: 'World history, regional civilizations, historical archives, and geopolitics.' },
   { name: 'Literature', group: 'Other Categories', icon: 'feather', description: 'Classic and contemporary literature, poetry, essays, and literary criticism.' },
   { name: 'Novels', group: 'Other Categories', icon: 'book-open', description: 'Fiction, contemporary novels, mysteries, and literary storytelling.' },
+  { name: 'Science Fiction', group: 'Other Categories', icon: 'rocket', description: 'Speculative fiction, space operas, dystopian classics, and futuristic worlds.' },
   { name: 'Biography', group: 'Other Categories', icon: 'user-round', description: 'Autobiographies, memoirs, and biographies of notable thinkers and leaders.' },
   { name: 'Self-Development', group: 'Other Categories', icon: 'sun', description: 'Productivity, habits, communication skills, and personal growth.' },
   { name: 'English Language', group: 'Other Categories', icon: 'languages', description: 'Grammar, academic writing, vocabulary, IELTS, and fluency.' },

@@ -12,7 +12,7 @@ require('dotenv').config();
 
 const mongoose = require('mongoose');
 const { connectDatabase } = require('../backend/config/database');
-const { seedStarterBooks } = require('../backend/services/catalogSeedService');
+const { seedStarterBooks, CATALOG_SEED_VERSION } = require('../backend/services/catalogSeedService');
 const LibrarySettings = require('../backend/models/LibrarySettings');
 
 async function main() {
@@ -21,7 +21,7 @@ async function main() {
   await LibrarySettings.getOrCreate();
   await LibrarySettings.updateOne(
     { singletonKey: 'default' },
-    { $set: { starterBooksSeeded: true } }
+    { $set: { starterBooksSeeded: true, starterBooksSeedVersion: CATALOG_SEED_VERSION } }
   );
 
   console.log(
