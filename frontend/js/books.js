@@ -57,14 +57,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  async function loadBooks(page = 1) {
+  async function loadBooks(page = 1, overrides = {}) {
     currentPage = page;
     const params = new URLSearchParams({
       page: String(page),
       limit: '12',
       search: searchInput.value.trim(),
-      category: categorySelect.value,
-      author: authorSelect.value,
+      category: overrides.category || categorySelect.value,
+      author: overrides.author || authorSelect.value,
       availability: availSelect.value,
       sort: sortSelect.value,
     });
@@ -422,14 +422,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   availSelect.addEventListener('change', () => loadBooks(1));
   sortSelect.addEventListener('change', () => loadBooks(1));
 
-  await loadFilters();
-
-  // Pre-select category if navigated from Categories page
   const qs = new URLSearchParams(window.location.search);
-  if (qs.get('category')) categorySelect.value = qs.get('category');
-  if (qs.get('author')) authorSelect.value = qs.get('author');
+  const initialCategory = qs.get('category') || '';
+  const initialAuthor = qs.get('author') || '';
 
-  await loadBooks(1);
+  // Fetch filter dropdowns and book records simultaneously (no sequential waterfall)
+  await Promise.all([
+    loadFilters().then(() => {
+      if (initialCategory) categorySelect.value = initialCategory;
+      if (initialAuthor) authorSelect.value = initialAuthor;
+    }),
+    loadBooks(1, { category: initialCategory, author: initialAuthor }),
+  ]);
 
   if (qs.get('new') === '1') openBookModal();
 });

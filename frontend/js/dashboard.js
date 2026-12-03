@@ -33,16 +33,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function loadDashboard() {
     try {
-      const [statsRes, activityRes] = await Promise.all([
-        App.api('/api/dashboard/stats'),
-        App.api('/api/dashboard/recent-activity?limit=8'),
-      ]);
-
+      const statsRes = await App.api('/api/dashboard/stats');
       const s = statsRes.data;
       renderStats(s);
       renderRecentLoans(s.recentLoans || []);
       renderCollectionOverview(s);
-      renderActivities(activityRes.data || []);
+      renderActivities(s.recentActivity || []);
       App.refreshIcons();
     } catch (err) {
       App.toast(err.message || 'Failed to load dashboard statistics.', 'error');

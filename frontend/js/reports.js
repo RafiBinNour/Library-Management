@@ -289,6 +289,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.print();
   });
 
-  await loadCategoryFilter();
-  await loadReports();
+  await Promise.all([loadCategoryFilter(), loadReports()]);
 });
