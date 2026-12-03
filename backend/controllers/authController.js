@@ -2,7 +2,15 @@
 
 const Admin = require('../models/Admin');
 const LibrarySettings = require('../models/LibrarySettings');
-const { signAuthToken, setAuthCookie, clearAuthCookie } = require('../middleware/auth');
+const BorrowTransaction = require('../models/BorrowTransaction');
+const Notification = require('../models/Notification');
+const {
+  signAuthToken,
+  setAuthCookie,
+  clearAuthCookie,
+  cacheAdmin,
+  invalidateAdminCache,
+} = require('../middleware/auth');
 const { AppError } = require('../middleware/errorHandler');
 const { toPublicUploadPath, removeUploadedFile } = require('../middleware/upload');
 const { ensureOwnerBootstrapped } = require('../services/bootstrapService');
@@ -17,6 +25,15 @@ function serializeAdmin(admin) {
     role: admin.role,
     lastLoginAt: admin.lastLoginAt,
   };
+}
+
+async function fetchShellMeta() {
+  const [settings, booksOnLoan, unreadNotifications] = await Promise.all([
+    LibrarySettings.getCached(),
+    BorrowTransaction.countDocuments({ status: { $in: ['issued', 'overdue'] } }),
+    Notification.countDocuments({ isRead: false }),
+  ]);
+  return { settings, booksOnLoan, unreadNotifications };
 }
 
 async function login(req, res, next) {
@@ -47,8 +64,23 @@ async function login(req, res, next) {
       throw new AppError('Invalid credentials. Please check your password.', 401);
     }
 
-    admin.lastLoginAt = new Date();
-    await admin.save();
+    const now = new Date();
+    const updateSet = { lastLoginAt: now };
+
+    // Upgrade legacy 12-round bcrypt hashes to 10 rounds for ~4x faster future logins
+    if (typeof admin.passwordHash === 'string' && /^\$2[aby]\$12\$/.test(admin.passwordHash)) {
+      updateSet.passwordHash = await Admin.hashPassword(password);
+    }
+
+    admin.lastLoginAt = now;
+
+    // Run login timestamp update and lightweight shell metadata fetch in parallel
+    const [, shellMeta] = await Promise.all([
+      Admin.updateOne({ _id: admin._id }, { $set: updateSet }),
+      fetchShellMeta(),
+    ]);
+
+    cacheAdmin(admin);
 
     const token = signAuthToken(admin, rememberMe);
     setAuthCookie(res, token, rememberMe);
@@ -56,26 +88,30 @@ async function login(req, res, next) {
     res.json({
       success: true,
       message: 'Signed in successfully.',
-      data: { admin: serializeAdmin(admin) },
+      data: {
+        admin: serializeAdmin(admin),
+        ...shellMeta,
+      },
     });
   } catch (err) {
     next(err);
   }
 }
 
-async function logout(_req, res) {
+async function logout(req, res) {
+  if (req.admin?._id) invalidateAdminCache(req.admin._id);
   clearAuthCookie(res);
   res.json({ success: true, message: 'Signed out successfully.' });
 }
 
 async function me(req, res, next) {
   try {
-    const settings = await LibrarySettings.getOrCreate();
+    const shellMeta = await fetchShellMeta();
     res.json({
       success: true,
       data: {
         admin: serializeAdmin(req.admin),
-        settings,
+        ...shellMeta,
       },
     });
   } catch (err) {
@@ -105,6 +141,7 @@ async function updateProfile(req, res, next) {
     }
 
     await admin.save();
+    cacheAdmin(admin);
 
     res.json({
       success: true,
@@ -139,6 +176,7 @@ async function changePassword(req, res, next) {
 
     admin.passwordHash = await Admin.hashPassword(newPassword);
     await admin.save();
+    invalidateAdminCache(admin._id);
 
     const token = signAuthToken(admin, false);
     setAuthCookie(res, token, false);

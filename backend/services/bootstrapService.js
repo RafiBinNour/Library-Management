@@ -6,8 +6,10 @@ const LibrarySettings = require('../models/LibrarySettings');
 const { DEFAULT_CATEGORIES } = require('../utils/defaultCategories');
 const { AppError } = require('../middleware/errorHandler');
 const { ensureStarterBooksSeeded } = require('./catalogSeedService');
+const { invalidateAdminCache } = require('../middleware/auth');
 
 let inFlightBootstrap = null;
+let bootstrappedOwnerReady = false;
 
 /**
  * Automatically bootstraps the single Library Owner account, default
@@ -21,6 +23,11 @@ let inFlightBootstrap = null;
  * `ADMIN_SYNC_FROM_ENV=true` is explicitly set.
  */
 async function ensureOwnerBootstrapped() {
+  const forceSync = String(process.env.ADMIN_SYNC_FROM_ENV || '').toLowerCase() === 'true';
+  if (bootstrappedOwnerReady && !forceSync) {
+    return null;
+  }
+
   if (inFlightBootstrap) {
     return inFlightBootstrap;
   }
@@ -34,10 +41,10 @@ async function ensureOwnerBootstrapped() {
       .toLowerCase();
     const envName = String(process.env.ADMIN_NAME || 'Library Admin').trim();
     const envPassword = String(process.env.ADMIN_PASSWORD || '');
-    const forceSync = String(process.env.ADMIN_SYNC_FROM_ENV || '').toLowerCase() === 'true';
 
     // Already initialized and no explicit env sync requested
     if (existingOwner && !forceSync) {
+      bootstrappedOwnerReady = true;
       return existingOwner;
     }
 
@@ -98,6 +105,7 @@ async function ensureOwnerBootstrapped() {
           owner.passwordHash = await Admin.hashPassword(envPassword);
         }
         await owner.save();
+        invalidateAdminCache(owner._id);
         console.log(`[Bootstrap] Synced owner account from env: ${owner.email}`);
       }
     }
@@ -119,9 +127,10 @@ async function ensureOwnerBootstrapped() {
       }
     }
 
-    // Seed starter 10×10 books catalog once
+    // Seed starter books catalog once
     await ensureStarterBooksSeeded();
 
+    if (owner) bootstrappedOwnerReady = true;
     return owner;
   })().finally(() => {
     inFlightBootstrap = null;

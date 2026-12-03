@@ -17,10 +17,62 @@ window.App = (function createApp() {
     { id: 'settings', label: 'Settings', href: '/settings.html', icon: 'settings' },
   ];
 
+  const SHELL_CACHE_KEY = 'rbn_shell_cache';
+  const SHELL_CACHE_TTL_MS = 15 * 60 * 1000;
+  const prefetchedHrefs = new Set();
+
   let currentAdmin = null;
   let currentSettings = null;
   let confirmResolver = null;
   let modalSubmitHandler = null;
+
+  function readShellCache() {
+    try {
+      const raw = window.sessionStorage.getItem(SHELL_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.admin || Date.now() - (parsed.cachedAt || 0) > SHELL_CACHE_TTL_MS) {
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeShellCache(partial) {
+    try {
+      const prev = readShellCache() || {};
+      window.sessionStorage.setItem(
+        SHELL_CACHE_KEY,
+        JSON.stringify({
+          ...prev,
+          ...partial,
+          cachedAt: Date.now(),
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function clearShellCache() {
+    try {
+      window.sessionStorage.removeItem(SHELL_CACHE_KEY);
+    } catch {
+      // ignore
+    }
+  }
+
+  function prefetchPage(href) {
+    if (!href || prefetchedHrefs.has(href) || href === window.location.pathname) return;
+    prefetchedHrefs.add(href);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = href;
+    document.head.appendChild(link);
+  }
 
   /* ---------------------------- Helper Utils ----------------------------- */
 
@@ -112,6 +164,7 @@ window.App = (function createApp() {
     const res = await fetch(url, config);
 
     if (res.status === 401 && !window.location.pathname.includes('login')) {
+      clearShellCache();
       window.location.href = '/login.html';
       throw new Error('Session expired. Redirecting to login...');
     }
@@ -329,6 +382,7 @@ window.App = (function createApp() {
     } catch {
       // Always redirect
     }
+    clearShellCache();
     window.location.href = '/login.html';
   }
 
@@ -516,17 +570,65 @@ window.App = (function createApp() {
     bindShellEvents();
     refreshIcons();
 
-    // Verify owner session and load global library settings
+    // Hydrate UI chrome synchronously from sessionStorage so the page script starts
+    // fetching its live MongoDB data immediately at t = 0 ms instead of waiting on /api/auth/me.
+    const cached = readShellCache();
+    if (cached) {
+      currentAdmin = cached.admin;
+      currentSettings = cached.settings;
+      applyIdentityToChrome(title);
+      applyShellBadges(cached.booksOnLoan, cached.unreadNotifications);
+
+      // Silently refresh session & badges in parallel without blocking page data load
+      api('/api/auth/me')
+        .then((meRes) => {
+          currentAdmin = meRes.data.admin;
+          currentSettings = meRes.data.settings;
+          applyIdentityToChrome(title);
+          applyShellBadges(meRes.data.booksOnLoan, meRes.data.unreadNotifications);
+          writeShellCache({
+            admin: currentAdmin,
+            settings: currentSettings,
+            booksOnLoan: meRes.data.booksOnLoan || 0,
+            unreadNotifications: meRes.data.unreadNotifications || 0,
+          });
+        })
+        .catch(() => {});
+
+      return { admin: currentAdmin, settings: currentSettings };
+    }
+
+    // First page load without cached UI chrome: verify owner session & fetch lightweight metadata
     try {
       const meRes = await api('/api/auth/me');
       currentAdmin = meRes.data.admin;
       currentSettings = meRes.data.settings;
       applyIdentityToChrome(title);
-      loadNotifications();
-      loadIssuedNavBadge();
+      applyShellBadges(meRes.data.booksOnLoan, meRes.data.unreadNotifications);
+      writeShellCache({
+        admin: currentAdmin,
+        settings: currentSettings,
+        booksOnLoan: meRes.data.booksOnLoan || 0,
+        unreadNotifications: meRes.data.unreadNotifications || 0,
+      });
       return { admin: currentAdmin, settings: currentSettings };
     } catch {
       return null;
+    }
+  }
+
+  function applyShellBadges(booksOnLoan = 0, unreadNotifications = 0) {
+    const badgeEl = document.getElementById('nav-issued-badge');
+    if (badgeEl) {
+      const count = Number(booksOnLoan || 0);
+      badgeEl.textContent = String(count);
+      badgeEl.hidden = count === 0;
+    }
+    const dot = document.getElementById('notif-count');
+    if (dot) {
+      const unread = Number(unreadNotifications || 0);
+      dot.textContent = unread > 9 ? '9+' : String(unread);
+      dot.hidden = unread === 0;
     }
   }
 
@@ -560,13 +662,11 @@ window.App = (function createApp() {
 
   async function loadIssuedNavBadge() {
     try {
-      const res = await api('/api/dashboard/stats');
+      const res = await api('/api/auth/me');
       const count = res.data?.booksOnLoan || 0;
-      const badgeEl = document.getElementById('nav-issued-badge');
-      if (badgeEl) {
-        badgeEl.textContent = String(count);
-        badgeEl.hidden = count === 0;
-      }
+      const unread = res.data?.unreadNotifications || 0;
+      applyShellBadges(count, unread);
+      writeShellCache({ booksOnLoan: count, unreadNotifications: unread });
     } catch {
       // ignore
     }
@@ -694,6 +794,14 @@ window.App = (function createApp() {
         setMobileDrawer(false);
       }
     });
+
+    // Prefetch target pages on hover/touch so sidebar switches feel near-instantaneous
+    document.querySelectorAll('.sidebar-nav a[href^="/"]').forEach((link) => {
+      const triggerPrefetch = () => prefetchPage(link.getAttribute('href'));
+      link.addEventListener('mouseenter', triggerPrefetch, { passive: true });
+      link.addEventListener('touchstart', triggerPrefetch, { passive: true });
+      link.addEventListener('focus', triggerPrefetch, { passive: true });
+    });
   }
 
   return {
@@ -720,10 +828,12 @@ window.App = (function createApp() {
     getSettings: () => currentSettings,
     setSettings: (s) => {
       currentSettings = s;
+      writeShellCache({ settings: s });
       applyIdentityToChrome(document.getElementById('breadcrumb-label')?.textContent || 'Workspace');
     },
     setAdmin: (a) => {
       currentAdmin = a;
+      writeShellCache({ admin: a });
       applyIdentityToChrome(document.getElementById('breadcrumb-label')?.textContent || 'Workspace');
     },
   };

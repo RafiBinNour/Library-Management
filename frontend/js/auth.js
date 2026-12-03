@@ -6,6 +6,17 @@
 document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) window.lucide.createIcons();
 
+  // Warm up serverless function + MongoDB connection pool silently while owner types credentials
+  fetch('/api/health?warm=1', { credentials: 'same-origin' }).catch(() => {});
+
+  // Prefetch core dashboard assets so post-login navigation is instantaneous
+  ['/css/dashboard.css', '/js/app.js', '/js/dashboard.js'].forEach((href) => {
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = href;
+    document.head.appendChild(link);
+  });
+
   const form = document.getElementById('login-form');
   const identifierInput = document.getElementById('identifier');
   const passwordInput = document.getElementById('password');
@@ -65,6 +76,24 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.message || 'Sign in failed. Check your credentials.');
+      }
+
+      // Cache lightweight UI chrome (name, library title, badges) for zero-wait dashboard shell paint
+      if (data.data) {
+        try {
+          window.sessionStorage.setItem(
+            'rbn_shell_cache',
+            JSON.stringify({
+              admin: data.data.admin || null,
+              settings: data.data.settings || null,
+              booksOnLoan: data.data.booksOnLoan || 0,
+              unreadNotifications: data.data.unreadNotifications || 0,
+              cachedAt: Date.now(),
+            })
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
       }
 
       window.location.href = '/index.html';

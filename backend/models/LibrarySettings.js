@@ -91,12 +91,41 @@ const librarySettingsSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+let settingsCache = null;
+let settingsCacheExpiresAt = 0;
+const SETTINGS_CACHE_TTL_MS = 60 * 1000;
+
+librarySettingsSchema.post('save', function clearCacheOnSave(doc) {
+  settingsCache = doc.toObject();
+  settingsCacheExpiresAt = Date.now() + SETTINGS_CACHE_TTL_MS;
+});
+
+librarySettingsSchema.post('updateOne', function clearCacheOnUpdate() {
+  settingsCache = null;
+  settingsCacheExpiresAt = 0;
+});
+
+librarySettingsSchema.post('findOneAndUpdate', function clearCacheOnFindUpdate() {
+  settingsCache = null;
+  settingsCacheExpiresAt = 0;
+});
+
 librarySettingsSchema.statics.getOrCreate = async function getOrCreate() {
   let doc = await this.findOne({ singletonKey: 'default' });
   if (!doc) {
     doc = await this.create({ singletonKey: 'default' });
   }
   return doc;
+};
+
+librarySettingsSchema.statics.getCached = async function getCached() {
+  if (settingsCache && settingsCacheExpiresAt > Date.now()) {
+    return settingsCache;
+  }
+  const doc = await this.getOrCreate();
+  settingsCache = typeof doc.toObject === 'function' ? doc.toObject() : doc;
+  settingsCacheExpiresAt = Date.now() + SETTINGS_CACHE_TTL_MS;
+  return settingsCache;
 };
 
 module.exports = mongoose.model('LibrarySettings', librarySettingsSchema);

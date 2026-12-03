@@ -5,9 +5,8 @@ const mongoose = require('mongoose');
 let cachedPromise = null;
 
 /**
- * Connect to MongoDB using Mongoose with connection caching for serverless
- * environments (e.g., Vercel) as well as long-lived Node servers.
- * Throws if MONGODB_URI is missing or connection fails.
+ * Connect to MongoDB using Mongoose with connection caching and tuned pool
+ * settings for both Vercel serverless functions and long-lived Node servers.
  */
 async function connectDatabase() {
   if (mongoose.connection.readyState === 1) {
@@ -26,8 +25,13 @@ async function connectDatabase() {
 
     cachedPromise = mongoose
       .connect(uri, {
-        autoIndex: true,
+        // Avoid running createIndex across every collection on every production cold start
+        autoIndex: process.env.NODE_ENV !== 'production',
+        maxPoolSize: 10,
+        minPoolSize: 1,
         serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
+        socketTimeoutMS: 30000,
       })
       .then((m) => {
         console.log(`[MongoDB] Connected to database: ${m.connection.name}`);

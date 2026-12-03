@@ -57,7 +57,7 @@ adminSchema.methods.comparePassword = function comparePassword(plainPassword) {
 };
 
 adminSchema.statics.hashPassword = function hashPassword(plainPassword) {
-  return bcrypt.hash(plainPassword, 12);
+  return bcrypt.hash(plainPassword, 10);
 };
 
 module.exports = mongoose.model('Admin', adminSchema);

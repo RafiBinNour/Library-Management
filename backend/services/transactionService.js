@@ -10,18 +10,28 @@ const { AppError } = require('../middleware/errorHandler');
 const { generateTransactionId, overdueDaysBetween } = require('../utils/helpers');
 const { recordActivity } = require('./activityService');
 
+let lastOverdueSyncAt = 0;
+const OVERDUE_SYNC_TTL_MS = 60 * 1000;
+
 /**
  * Marks any issued transactions past due date as 'overdue' and ensures
  * overdue notifications exist without duplicating them.
+ * Throttled in-memory to at most once every 60s unless `force` is true.
  */
-async function syncOverdueTransactions() {
+async function syncOverdueTransactions(force = false) {
+  const now = Date.now();
+  if (!force && now - lastOverdueSyncAt < OVERDUE_SYNC_TTL_MS) {
+    return;
+  }
+  lastOverdueSyncAt = now;
+
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
   const newlyOverdue = await BorrowTransaction.find({
     status: 'issued',
     dueDate: { $lt: startOfToday },
-  }).select('_id transactionId memberSnapshot bookSnapshot dueDate');
+  }).select('_id transactionId memberSnapshot bookSnapshot dueDate').lean();
 
   if (newlyOverdue.length > 0) {
     const ids = newlyOverdue.map((t) => t._id);

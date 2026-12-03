@@ -5,6 +5,8 @@ const Admin = require('../models/Admin');
 const { connectDatabase } = require('../config/database');
 
 const COOKIE_NAME = 'rbn_owner_token';
+const ADMIN_CACHE_TTL_MS = 60 * 1000;
+const adminCache = new Map();
 
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
@@ -12,6 +14,24 @@ function getJwtSecret() {
     throw new Error('JWT_SECRET must be set in .env and be at least 16 characters long.');
   }
   return secret;
+}
+
+function cacheAdmin(admin) {
+  if (!admin || !admin._id) return;
+  const plain = typeof admin.toObject === 'function' ? admin.toObject() : { ...admin };
+  delete plain.passwordHash;
+  adminCache.set(String(admin._id), {
+    admin: plain,
+    expiresAt: Date.now() + ADMIN_CACHE_TTL_MS,
+  });
+}
+
+function invalidateAdminCache(adminId) {
+  if (adminId) {
+    adminCache.delete(String(adminId));
+  } else {
+    adminCache.clear();
+  }
 }
 
 function signAuthToken(admin, rememberMe = false) {
@@ -59,18 +79,43 @@ function clearAuthCookie(res) {
   });
 }
 
-async function resolveAdminFromRequest(req) {
+/**
+ * Fast, synchronous JWT verification (no DB round-trip).
+ * Used for serving protected HTML shells instantly on page switches.
+ */
+function verifyJwtPayload(req) {
   const token = req.cookies?.[COOKIE_NAME];
   if (!token) return null;
 
   try {
     const payload = jwt.verify(token, getJwtSecret());
     if (!payload || payload.role !== 'owner' || !payload.sub) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveAdminFromRequest(req) {
+  const payload = verifyJwtPayload(req);
+  if (!payload) return null;
+
+  const adminId = String(payload.sub);
+  const cached = adminCache.get(adminId);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.admin;
+  }
+
+  try {
     if (process.env.NODE_ENV !== 'test' || process.env.MONGODB_URI) {
       await connectDatabase();
     }
-    const admin = await Admin.findById(payload.sub);
-    if (!admin || admin.role !== 'owner') return null;
+    const admin = await Admin.findById(adminId).lean();
+    if (!admin || admin.role !== 'owner') {
+      adminCache.delete(adminId);
+      return null;
+    }
+    cacheAdmin(admin);
     return admin;
   } catch {
     return null;
@@ -97,34 +142,27 @@ async function requireApiAuth(req, res, next) {
 }
 
 /**
- * Protects all dashboard HTML pages — redirects unauthenticated visitors to /login.html.
+ * Protects all dashboard HTML pages — validates the signed HTTP-only JWT cookie
+ * locally with zero DB latency so page transitions stay instantaneous.
  */
-async function requirePageAuth(req, res, next) {
-  try {
-    const admin = await resolveAdminFromRequest(req);
-    if (!admin) {
-      return res.redirect('/login.html');
-    }
-    req.admin = admin;
-    return next();
-  } catch {
+function requirePageAuth(req, res, next) {
+  const payload = verifyJwtPayload(req);
+  if (!payload) {
     return res.redirect('/login.html');
   }
+  req.authPayload = payload;
+  return next();
 }
 
 /**
  * Redirects already-authenticated owners away from /login.html to /.
  */
-async function redirectIfAuthenticated(req, res, next) {
-  try {
-    const admin = await resolveAdminFromRequest(req);
-    if (admin) {
-      return res.redirect('/');
-    }
-    return next();
-  } catch {
-    return next();
+function redirectIfAuthenticated(req, res, next) {
+  const payload = verifyJwtPayload(req);
+  if (payload) {
+    return res.redirect('/');
   }
+  return next();
 }
 
 module.exports = {
@@ -132,6 +170,8 @@ module.exports = {
   signAuthToken,
   setAuthCookie,
   clearAuthCookie,
+  cacheAdmin,
+  invalidateAdminCache,
   requireApiAuth,
   requirePageAuth,
   redirectIfAuthenticated,

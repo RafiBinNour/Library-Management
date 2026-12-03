@@ -98,8 +98,11 @@ const apiLimiter = rateLimit({
 });
 app.use('/api', apiLimiter);
 
-// Health check
-app.get('/api/health', (_req, res) => {
+// Health check (pass ?warm=1 from /login.html to pre-warm MongoDB connection while user types)
+app.get('/api/health', async (req, res) => {
+  if (req.query.warm === '1' && process.env.MONGODB_URI && mongoose.connection.readyState !== 1) {
+    await connectDatabase().catch(() => {});
+  }
   res.json({
     success: true,
     status: 'ok',
@@ -149,9 +152,9 @@ app.use(
   })
 );
 
-// Public static frontend stylesheets, scripts, and favicons
-app.use('/css', express.static(path.join(FRONTEND_DIR, 'css')));
-app.use('/js', express.static(path.join(FRONTEND_DIR, 'js')));
+// Public static frontend stylesheets, scripts, and favicons (cached for instant page transitions)
+app.use('/css', express.static(path.join(FRONTEND_DIR, 'css'), { maxAge: '1h', etag: true }));
+app.use('/js', express.static(path.join(FRONTEND_DIR, 'js'), { maxAge: '1h', etag: true }));
 app.get('/favicon.svg', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=604800');
   res.sendFile(path.join(FRONTEND_DIR, 'favicon.svg'));
