@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Settings — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/settings.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">WORKSPACE CONFIGURATION</div>
+          <h1>Settings</h1>
+          <p>Manage library information, lending rules, owner profile, and security credentials in MongoDB.</p>
+        </div>
+      </div>
+
+      <div class="two-col-layout">
+        <div style="display:grid;gap:20px">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2>Library Information &amp; Rules</h2>
+                <p>Displayed across your dashboard and enforced during book lending</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="library-settings-form" enctype="multipart/form-data">
+                <div class="form-grid">
+                  <div class="form-group full">
+                    <label for="set-libraryName">Library Name *</label>
+                    <input id="set-libraryName" name="libraryName" class="input" maxlength="120" required>
+                  </div>
+
+                  <div class="form-group full">
+                    <label for="set-libraryLogo">Library Logo</label>
+                    <div class="upload-box">
+                      <div class="upload-preview square" id="logo-preview"><i data-lucide="book-open"></i></div>
+                      <div class="upload-controls">
+                        <input id="set-libraryLogo" name="libraryLogo" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+                        <span class="form-help">PNG, JPG, WebP or GIF up to 3 MB.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-contactNumber">Contact Number</label>
+                    <input id="set-contactNumber" name="contactNumber" class="input" maxlength="40">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-email">Email Address</label>
+                    <input id="set-email" name="email" type="email" class="input" maxlength="160">
+                  </div>
+
+                  <div class="form-group full">
+                    <label for="set-address">Library Address</label>
+                    <input id="set-address" name="address" class="input" maxlength="300">
+                  </div>
+
+                  <div class="form-group full">
+                    <label for="set-description">Library Description</label>
+                    <textarea id="set-description" name="description" class="textarea" maxlength="600"></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-defaultBorrowDays">Default Borrowing Period (Days) *</label>
+                    <input id="set-defaultBorrowDays" name="defaultBorrowDays" type="number" min="1" max="365" class="input" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-maxBooksPerMember">Max Books Per Member *</label>
+                    <input id="set-maxBooksPerMember" name="maxBooksPerMember" type="number" min="1" max="50" class="input" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-dailyFineRate">Daily Overdue Fine Rate *</label>
+                    <input id="set-dailyFineRate" name="dailyFineRate" type="number" min="0" max="100000" step="0.01" class="input" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-currencySymbol">Currency Symbol *</label>
+                    <input id="set-currencySymbol" name="currencySymbol" class="input" maxlength="8" required>
+                  </div>
+
+                  <div class="form-group full">
+                    <label for="set-defaultAvailability">Default Book Availability Policy</label>
+                    <select id="set-defaultAvailability" name="defaultBookAvailability" class="select">
+                      <option value="available">Available for Borrowing</option>
+                      <option value="reference-only">Reference Only</option>
+                    </select>
+                  </div>
+
+                  <div class="full">
+                    <label class="checkbox-row">
+                      <input type="checkbox" id="set-allowOverdue" name="allowOverdueBorrowing">
+                      <span>Allow members with overdue books to borrow additional titles</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn">Save Library Settings</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <div style="display:grid;gap:20px">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2>Owner Profile</h2>
+                <p>Single-owner workspace account information</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="owner-profile-form" enctype="multipart/form-data">
+                <div class="form-grid">
+                  <div class="form-group full">
+                    <label for="owner-avatar-input">Profile Picture</label>
+                    <div class="upload-box">
+                      <div class="upload-preview square" id="owner-avatar-preview">RBN</div>
+                      <div class="upload-controls">
+                        <input id="owner-avatar-input" name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+                        <span class="form-help">Square image recommended (max 3 MB).</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group full">
+                    <label for="owner-name">Owner Name *</label>
+                    <input id="owner-name" name="name" class="input" maxlength="120" required>
+                  </div>
+                  <div class="form-group full">
+                    <label for="owner-email">Owner Email *</label>
+                    <input id="owner-email" name="email" type="email" class="input" maxlength="160" required>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn">Update Profile</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2>Change Password</h2>
+                <p>Passwords are securely hashed with bcrypt</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="change-password-form">
+                <div class="form-grid">
+                  <div class="form-group full">
+                    <label for="current-password">Current Password *</label>
+                    <input id="current-password" name="currentPassword" type="password" class="input" autocomplete="current-password" required>
+                  </div>
+                  <div class="form-group full">
+                    <label for="new-password">New Password (min 8 chars) *</label>
+                    <input id="new-password" name="newPassword" type="password" class="input" minlength="8" autocomplete="new-password" required>
+                  </div>
+                  <div class="form-group full">
+                    <label for="confirm-new-password">Confirm New Password *</label>
+                    <input id="confirm-new-password" name="confirmNewPassword" type="password" class="input" minlength="8" autocomplete="new-password" required>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn">Update Password</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
