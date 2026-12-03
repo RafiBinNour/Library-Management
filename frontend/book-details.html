@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Book Details — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/book-details.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">BOOK PROFILE</div>
+          <h1 id="book-heading">Loading book...</h1>
+          <p id="book-subheading">Detailed catalogue information and borrowing analytics.</p>
+        </div>
+        <div class="page-head-actions">
+          <a href="/books.html" class="btn btn-secondary"><i data-lucide="arrow-left"></i> Back to Books</a>
+          <a id="issue-this-book-btn" href="/issue-books.html" class="btn"><i data-lucide="book-up"></i> Issue This Book</a>
+        </div>
+      </div>
+
+      <div id="book-detail-root">
+        <div class="card"><div class="empty-state"><p>Loading book details...</p></div></div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
