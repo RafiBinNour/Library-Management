@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Overview — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/dashboard.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">YOUR LIBRARY AT A GLANCE</div>
+          <h1>Good to see you, Librarian 👋</h1>
+          <p>Here's what's happening in your library today.</p>
+        </div>
+        <div class="date-pill" id="hero-date-pill">
+          <i data-lucide="calendar"></i>
+          <span id="hero-date-text"></span>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">A LITTLE SPACE FOR BIG STORIES</div>
+          <h2>A better day at the library.</h2>
+          <p>Keep your books, members, and lending in perfect order.</p>
+          <div class="hero-actions">
+            <a href="/issue-books.html" class="btn">
+              <i data-lucide="plus"></i> Issue a Book
+            </a>
+            <a href="/books.html" class="btn btn-secondary">
+              <i data-lucide="book-open"></i> Browse Books
+            </a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="book-illustration"></div>
+          <div class="book-illustration"></div>
+          <div class="book-illustration"></div>
+        </div>
+      </section>
+
+      <section class="stats-grid" id="dashboard-stats" aria-label="Library statistics">
+        <div class="stat-card"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-value"></div><div class="skeleton skeleton-line" style="width:70%"></div></div>
+        <div class="stat-card"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-value"></div><div class="skeleton skeleton-line" style="width:70%"></div></div>
+        <div class="stat-card"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-value"></div><div class="skeleton skeleton-line" style="width:70%"></div></div>
+        <div class="stat-card"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-value"></div><div class="skeleton skeleton-line" style="width:70%"></div></div>
+        <div class="stat-card"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-value"></div><div class="skeleton skeleton-line" style="width:70%"></div></div>
+        <div class="stat-card"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-value"></div><div class="skeleton skeleton-line" style="width:70%"></div></div>
+      </section>
+
+      <div class="dashboard-grid">
+        <div style="display:grid;gap:20px">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2>Recent Borrowing Activity</h2>
+                <p>Latest issued and returned books in MongoDB</p>
+              </div>
+              <a class="text-link" href="/history.html">View all activity ↗</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book Title</th>
+                    <th>Member</th>
+                    <th>Issued On</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-loans-body">
+                  <tr><td colspan="5"><div class="empty-state"><p>Loading recent borrowing records...</p></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-footer">
+              <span>Live MongoDB lending feed ✳</span>
+              <a class="text-link" href="/return-books.html">Manage returns →</a>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2>Workspace Activity Log</h2>
+                <p>Recently added books, members, issues, and returns</p>
+              </div>
+              <button type="button" class="text-link" style="border:0;background:none;padding:0" id="view-all-activity-btn">View all ↗</button>
+            </div>
+            <div class="activity-list" id="activity-feed">
+              <div class="empty-state" style="padding:24px"><p>Loading activity log...</p></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="right-stack">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2>Quick Actions</h2>
+                <p>The tasks you perform most often</p>
+              </div>
+            </div>
+            <div class="quick-list">
+              <a class="quick-action" href="/books.html?new=1">
+                <span class="q-icon"><i data-lucide="book-plus"></i></span>
+                <span>
+                  <strong>Add New Book</strong>
+                  <small>Expand your programming &amp; library catalogue</small>
+                </span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="quick-action" href="/members.html?new=1">
+                <span class="q-icon" style="background:var(--soft-beige);color:#9A6A42"><i data-lucide="user-plus"></i></span>
+                <span>
+                  <strong>Add New Member</strong>
+                  <small>Register a new library reader</small>
+                </span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="quick-action" href="/issue-books.html">
+                <span class="q-icon" style="background:#EEF0FB;color:#5C5999"><i data-lucide="book-up"></i></span>
+                <span>
+                  <strong>Issue a Book</strong>
+                  <small>Start a new lending transaction</small>
+                </span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="quick-action" href="/return-books.html">
+                <span class="q-icon" style="background:#FFF6E5;color:#96681F"><i data-lucide="book-down"></i></span>
+                <span>
+                  <strong>Return a Book</strong>
+                  <small>Check books back onto shelves</small>
+                </span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="quick-action" href="/reports.html">
+                <span class="q-icon" style="background:#E7F3EE;color:#1E5B4F"><i data-lucide="bar-chart-3"></i></span>
+                <span>
+                  <strong>View Reports</strong>
+                  <small>Explore analytics, charts &amp; CSV exports</small>
+                </span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2>Collection Overview</h2>
+                <p>Live availability across all physical copies</p>
+              </div>
+            </div>
+            <div class="inventory-body" id="collection-overview">
+              <div class="inventory-line">
+                <span>Available copies</span>
+                <strong id="inv-avail">0 / 0</strong>
+              </div>
+              <div class="progress"><span id="inv-avail-bar" style="width:0%"></span></div>
+              <div class="inventory-line">
+                <span>Currently on loan</span>
+                <strong id="inv-loan">0 / 0</strong>
+              </div>
+              <div class="progress alt"><span id="inv-loan-bar" style="width:0%"></span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
