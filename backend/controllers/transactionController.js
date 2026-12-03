@@ -6,6 +6,7 @@ const { AppError } = require('../middleware/errorHandler');
 const { escapeRegex, toCSV, overdueDaysBetween, parsePagination } = require('../utils/helpers');
 const {
   syncOverdueTransactions,
+  calculateFine,
   issueBooks,
   returnBook,
 } = require('../services/transactionService');
@@ -65,10 +66,11 @@ async function listIssued(req, res, next) {
 
     const enriched = items.map((tx) => {
       const lateDays = overdueDaysBetween(tx.dueDate);
-      const estimatedFine = Math.round(lateDays * Number(settings.dailyFineRate || 0) * 100) / 100;
+      const { chargeableDays, fineAmount: estimatedFine } = calculateFine(lateDays, settings);
       return {
         ...tx,
         lateDays,
+        chargeableDays,
         estimatedFine,
       };
     });
@@ -78,6 +80,8 @@ async function listIssued(req, res, next) {
       data: {
         items: enriched,
         fineRate: settings.dailyFineRate,
+        fineGraceDays: settings.fineGraceDays || 0,
+        maxFineAmount: settings.maxFineAmount || 0,
         currencySymbol: settings.currencySymbol,
       },
     });
@@ -122,8 +126,8 @@ async function listOverdue(_req, res, next) {
 
     const enriched = items.map((tx) => {
       const lateDays = overdueDaysBetween(tx.dueDate);
-      const estimatedFine = Math.round(lateDays * Number(settings.dailyFineRate || 0) * 100) / 100;
-      return { ...tx, lateDays, estimatedFine };
+      const { chargeableDays, fineAmount: estimatedFine } = calculateFine(lateDays, settings);
+      return { ...tx, lateDays, chargeableDays, estimatedFine };
     });
 
     res.json({

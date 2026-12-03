@@ -282,3 +282,61 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* Fine Settings Preset Chips & Live Preview */
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.preset-chip {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--cream-bg);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.preset-chip:hover {
+  border-color: var(--primary-teal);
+  background: #EAF2E7;
+}
+
+.preset-chip.active {
+  background: var(--primary-teal);
+  border-color: var(--primary-teal);
+  color: #FFFFFF;
+}
+
+.fine-preview-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #F1F6EE;
+  border: 1px solid #D3E2CB;
+  color: var(--deep-teal);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fine-preview-box i,
+.fine-preview-box svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.fine-preview-box strong {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+

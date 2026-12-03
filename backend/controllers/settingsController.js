@@ -62,9 +62,25 @@ async function updateSettings(req, res, next) {
     if (req.body.dailyFineRate !== undefined) {
       const fine = Number(req.body.dailyFineRate);
       if (!Number.isFinite(fine) || fine < 0 || fine > 100000) {
-        throw new AppError('Daily fine rate must be a non-negative number.', 400);
+        throw new AppError('Daily fine rate must be a non-negative number (0 to 100,000).', 400);
       }
       settings.dailyFineRate = Math.round(fine * 100) / 100;
+    }
+
+    if (req.body.fineGraceDays !== undefined) {
+      const grace = parseInt(req.body.fineGraceDays, 10);
+      if (!Number.isInteger(grace) || grace < 0 || grace > 60) {
+        throw new AppError('Fine grace period must be between 0 and 60 days.', 400);
+      }
+      settings.fineGraceDays = grace;
+    }
+
+    if (req.body.maxFineAmount !== undefined) {
+      const maxFine = Number(req.body.maxFineAmount);
+      if (!Number.isFinite(maxFine) || maxFine < 0 || maxFine > 1000000) {
+        throw new AppError('Maximum fine cap must be 0 (no limit) or a positive amount.', 400);
+      }
+      settings.maxFineAmount = Math.round(maxFine * 100) / 100;
     }
 
     if (req.body.currencySymbol !== undefined) {
@@ -98,7 +114,7 @@ async function updateSettings(req, res, next) {
     await recordActivity({
       type: 'settings_updated',
       title: 'Updated library settings',
-      description: `${settings.libraryName} · ${settings.defaultBorrowDays}-day loan period`,
+      description: `${settings.libraryName} · Fine ${settings.currencySymbol}${Number(settings.dailyFineRate || 0)}/day · ${settings.defaultBorrowDays}-day loan`,
       entityType: 'LibrarySettings',
       entityId: settings._id,
     });

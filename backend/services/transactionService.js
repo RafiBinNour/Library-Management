@@ -223,6 +223,22 @@ async function issueBooks({ memberId, bookIds, issueDate, dueDate, notes = '' })
 }
 
 /**
+ * Computes overdue fine from late days and current LibrarySettings
+ * (supports dailyFineRate, optional fineGraceDays, and optional maxFineAmount cap).
+ */
+function calculateFine(lateDays, settings) {
+  const graceDays = Math.max(0, Number(settings?.fineGraceDays || 0));
+  const chargeableDays = Math.max(0, Number(lateDays || 0) - graceDays);
+  const dailyRate = Math.max(0, Number(settings?.dailyFineRate || 0));
+  let fineAmount = Math.round(chargeableDays * dailyRate * 100) / 100;
+  const maxFine = Math.max(0, Number(settings?.maxFineAmount || 0));
+  if (maxFine > 0 && fineAmount > maxFine) {
+    fineAmount = Math.round(maxFine * 100) / 100;
+  }
+  return { chargeableDays, fineAmount };
+}
+
+/**
  * Returns an active (issued or overdue) transaction atomically.
  * Prevents double returns and restores book stock while preserving invariant.
  */
@@ -248,7 +264,7 @@ async function returnBook({ transactionId, returnDate = new Date(), notes = '' }
   }
 
   const lateDays = overdueDaysBetween(existingTx.dueDate, parsedReturn);
-  const fineAmount = Math.round(lateDays * Number(settings.dailyFineRate || 0) * 100) / 100;
+  const { fineAmount } = calculateFine(lateDays, settings);
 
   const useTx = await supportsTransactions();
   let updatedTx = null;
@@ -322,6 +338,7 @@ async function returnBook({ transactionId, returnDate = new Date(), notes = '' }
 
 module.exports = {
   syncOverdueTransactions,
+  calculateFine,
   issueBooks,
   returnBook,
 };

@@ -20,12 +20,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
       const res = await App.api(`/api/transactions/issued?${params.toString()}`);
-      const { items, fineRate, currencySymbol: cur } = res.data;
+      const { items, fineRate, fineGraceDays, maxFineAmount, currencySymbol: cur } = res.data;
       currencySymbol = cur || currencySymbol;
+
+      const extras = [];
+      if (fineGraceDays > 0) extras.push(`${fineGraceDays}d grace period`);
+      if (maxFineAmount > 0) extras.push(`max ${App.formatMoney(maxFineAmount, currencySymbol)}`);
+      const extraText = extras.length ? ` (${extras.join(' · ')})` : '';
 
       document.getElementById('fine-rate-banner').innerHTML = `
         <i data-lucide="info"></i>
-        <span>Daily overdue fine rate is <strong>${App.escapeHTML(App.formatMoney(fineRate, currencySymbol))}</strong> per day. Book stock is restored atomically upon return confirmation.</span>
+        <span>
+          Daily overdue fine rate is <strong>${App.escapeHTML(App.formatMoney(fineRate, currencySymbol))}</strong> per day${App.escapeHTML(extraText)}.
+          <a href="/settings.html#fine-settings" style="color:var(--primary-teal);font-weight:700;text-decoration:underline;margin-left:6px">Change Fine Rate</a>
+        </span>
       `;
       document.getElementById('returns-count-label').textContent =
         `${items.length} active loan${items.length === 1 ? '' : 's'} currently checked out`;

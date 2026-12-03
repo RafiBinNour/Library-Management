@@ -64,6 +64,18 @@ const librarySettingsSchema = new mongoose.Schema(
       max: 100000,
       default: 10,
     },
+    fineGraceDays: {
+      type: Number,
+      min: 0,
+      max: 60,
+      default: 0,
+    },
+    maxFineAmount: {
+      type: Number,
+      min: 0,
+      max: 1000000,
+      default: 0,
+    },
     currencySymbol: {
       type: String,
       trim: true,

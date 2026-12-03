@@ -15,11 +15,11 @@
   <link rel="stylesheet" href="/css/style.css?v=20261203">
   <link rel="stylesheet" href="/css/dashboard.css?v=20261203">
   <link rel="stylesheet" href="/css/components.css?v=20261203">
-  <link rel="stylesheet" href="/css/forms.css?v=20261203">
+  <link rel="stylesheet" href="/css/forms.css?v=20261203b">
   <link rel="stylesheet" href="/css/responsive.css?v=20261203">
   <script defer src="/js/lucide.min.js?v=20261203"></script>
   <script defer src="/js/app.js?v=20261203"></script>
-  <script defer src="/js/settings.js?v=20261203"></script>
+  <script defer src="/js/settings.js?v=20261203b"></script>
 </head>
 
 <body>
@@ -92,16 +92,6 @@
                     <input id="set-maxBooksPerMember" name="maxBooksPerMember" type="number" min="1" max="50" class="input" required>
                   </div>
 
-                  <div class="form-group">
-                    <label for="set-dailyFineRate">Daily Overdue Fine Rate *</label>
-                    <input id="set-dailyFineRate" name="dailyFineRate" type="number" min="0" max="100000" step="0.01" class="input" required>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="set-currencySymbol">Currency Symbol *</label>
-                    <input id="set-currencySymbol" name="currencySymbol" class="input" maxlength="8" required>
-                  </div>
-
                   <div class="form-group full">
                     <label for="set-defaultAvailability">Default Book Availability Policy</label>
                     <select id="set-defaultAvailability" name="defaultBookAvailability" class="select">
@@ -127,6 +117,66 @@
         </div>
 
         <div style="display:grid;gap:20px">
+          <section class="card" id="fine-settings">
+            <div class="card-header">
+              <div>
+                <h2>Overdue Fine &amp; Penalty Settings</h2>
+                <p>Control how much fine (in Taka / currency) is charged per overdue day</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="fine-settings-form">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="set-dailyFineRate">Fine Per Day (<span id="fine-rate-currency-label">৳</span>) *</label>
+                    <input id="set-dailyFineRate" name="dailyFineRate" type="number" min="0" max="100000" step="0.5" class="input" placeholder="e.g. 10" required>
+                    <div class="preset-chips" id="fine-rate-presets" aria-label="Quick fine rate presets">
+                      <button type="button" class="preset-chip" data-fine-preset="0">৳0 (Free)</button>
+                      <button type="button" class="preset-chip" data-fine-preset="5">৳5/day</button>
+                      <button type="button" class="preset-chip" data-fine-preset="10">৳10/day</button>
+                      <button type="button" class="preset-chip" data-fine-preset="20">৳20/day</button>
+                      <button type="button" class="preset-chip" data-fine-preset="50">৳50/day</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-currencySymbol">Currency Symbol *</label>
+                    <input id="set-currencySymbol" name="currencySymbol" class="input" maxlength="8" placeholder="৳" required>
+                    <div class="preset-chips" id="currency-presets" aria-label="Quick currency presets">
+                      <button type="button" class="preset-chip" data-currency-preset="৳">৳ (BDT)</button>
+                      <button type="button" class="preset-chip" data-currency-preset="Tk ">Tk</button>
+                      <button type="button" class="preset-chip" data-currency-preset="$">$</button>
+                      <button type="button" class="preset-chip" data-currency-preset="₹">₹</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-fineGraceDays">Grace Period (Free Days)</label>
+                    <input id="set-fineGraceDays" name="fineGraceDays" type="number" min="0" max="60" step="1" class="input" value="0">
+                    <span class="form-help">0 = fine starts immediately after due date.</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="set-maxFineAmount">Max Fine Cap (Optional)</label>
+                    <input id="set-maxFineAmount" name="maxFineAmount" type="number" min="0" max="1000000" step="1" class="input" value="0">
+                    <span class="form-help">Maximum fine per book (0 = no maximum limit).</span>
+                  </div>
+
+                  <div class="form-group full">
+                    <div class="fine-preview-box" id="fine-preview-box">
+                      <i data-lucide="calculator"></i>
+                      <span id="fine-preview-text">Loading fine calculation preview...</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn">Save Fine Settings</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
           <section class="card">
             <div class="card-header">
               <div>
