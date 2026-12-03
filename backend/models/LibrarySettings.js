@@ -17,6 +17,12 @@ const librarySettingsSchema = new mongoose.Schema(
       default: "RBN's Library Workspace",
       maxlength: 120,
     },
+    librarySubtitle: {
+      type: String,
+      trim: true,
+      default: 'LIBRARY WORKSPACE',
+      maxlength: 60,
+    },
     libraryLogo: {
       type: String,
       default: '',

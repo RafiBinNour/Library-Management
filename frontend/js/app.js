@@ -804,7 +804,7 @@ window.App = (function createApp() {
             </span>
             <span class="brand-text">
               <span class="brand-name" id="sidebar-brand-name">RBN's</span>
-              <small>LIBRARY WORKSPACE</small>
+              <small id="sidebar-brand-subtitle">LIBRARY WORKSPACE</small>
             </span>
           </a>
           <button type="button" class="collapse-btn" id="collapse-sidebar" aria-label="Toggle sidebar width" title="Collapse sidebar">
@@ -1048,18 +1048,40 @@ window.App = (function createApp() {
         sidebarNameEl.style.fontSize = libName.length > 16 ? '15px' : libName.length > 11 ? '17px' : '';
       }
 
+      const libSubtitle =
+        currentSettings.librarySubtitle !== undefined
+          ? String(currentSettings.librarySubtitle).trim()
+          : 'LIBRARY WORKSPACE';
+      const sidebarSubEl = document.getElementById('sidebar-brand-subtitle');
+      if (sidebarSubEl) {
+        sidebarSubEl.textContent = libSubtitle;
+      }
+
       const brandLink = document.getElementById('sidebar-brand-link');
       if (brandLink) brandLink.setAttribute('aria-label', libName);
 
       try {
         window.sessionStorage.setItem('rbn_brand_name', libName);
+        window.sessionStorage.setItem(
+          'rbn_brand_meta',
+          JSON.stringify({
+            libraryName: libName,
+            librarySubtitle: libSubtitle,
+            libraryLogo: currentSettings.libraryLogo || '',
+          })
+        );
       } catch {
         // ignore
       }
 
-      if (currentSettings.libraryLogo) {
-        document.getElementById('brand-mark').innerHTML =
-          `<img src="${escapeHTML(currentSettings.libraryLogo)}" alt="${escapeHTML(libName)} logo">`;
+      const brandMarkEl = document.getElementById('brand-mark');
+      if (brandMarkEl) {
+        if (currentSettings.libraryLogo) {
+          brandMarkEl.innerHTML = `<img src="${escapeHTML(currentSettings.libraryLogo)}" alt="${escapeHTML(libName)} logo">`;
+        } else if (!brandMarkEl.querySelector('svg')) {
+          brandMarkEl.innerHTML = '<i data-lucide="book-open"></i>';
+          refreshIcons();
+        }
       }
     }
 

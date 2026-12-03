@@ -8,10 +8,14 @@ const { recordActivity } = require('../services/activityService');
 async function getPublicBranding(_req, res, next) {
   try {
     const settings = await LibrarySettings.getCached();
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       success: true,
       data: {
         libraryName: settings.libraryName || "RBN's Library Workspace",
+        librarySubtitle:
+          settings.librarySubtitle !== undefined ? settings.librarySubtitle : 'LIBRARY WORKSPACE',
+        libraryLogo: settings.libraryLogo || '',
         description: settings.description || '',
       },
     });
@@ -37,6 +41,9 @@ async function updateSettings(req, res, next) {
       const name = String(req.body.libraryName).trim();
       if (!name) throw new AppError('Library name is required.', 400);
       settings.libraryName = name;
+    }
+    if (req.body.librarySubtitle !== undefined) {
+      settings.librarySubtitle = String(req.body.librarySubtitle).trim().slice(0, 60);
     }
     if (req.body.address !== undefined) settings.address = String(req.body.address).trim();
     if (req.body.contactNumber !== undefined) settings.contactNumber = String(req.body.contactNumber).trim();
