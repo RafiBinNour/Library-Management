@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Issue Books — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/issue.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">LENDING DESK</div>
+          <h1>Issue Books</h1>
+          <p>Issue one or more available books to an active library member with atomic stock updates.</p>
+        </div>
+        <div class="page-head-actions">
+          <a href="/return-books.html" class="btn btn-secondary"><i data-lucide="book-down"></i> Go to Returns</a>
+        </div>
+      </div>
+
+      <div class="two-col-layout">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>New Lending Transaction</h2>
+              <p>Search and select a member, choose books, and set the due date</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="issue-form">
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label for="member-picker-search">1. Select Active Member *</label>
+                  <div class="search-input-wrap">
+                    <i data-lucide="search"></i>
+                    <input type="search" id="member-picker-search" class="input" placeholder="Search member by name or Member ID...">
+                  </div>
+                  <select id="issue-member-select" name="memberId" class="select" required>
+                    <option value="">Select an active member...</option>
+                  </select>
+                </div>
+
+                <div class="form-group full">
+                  <label for="book-picker-search">2. Search &amp; Add Books *</label>
+                  <div class="search-input-wrap">
+                    <i data-lucide="search"></i>
+                    <input type="search" id="book-picker-search" class="input" placeholder="Search available books by title, ISBN, or author...">
+                  </div>
+                  <div id="book-picker-results" class="picker-results"></div>
+                  <div id="selected-books-list" class="selected-books-list"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="issue-date">Issue Date *</label>
+                  <input type="date" id="issue-date" name="issueDate" class="input" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="due-date">Due Date *</label>
+                  <input type="date" id="due-date" name="dueDate" class="input" required>
+                </div>
+
+                <div class="form-group full">
+                  <label for="issue-notes">Borrowing Notes (Optional)</label>
+                  <textarea id="issue-notes" name="notes" class="textarea" maxlength="500" placeholder="Condition remarks, special instructions..."></textarea>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="clear-issue-btn">Clear Selection</button>
+                <button type="submit" class="btn" id="confirm-issue-btn">
+                  <i data-lucide="check-circle-2"></i> Confirm Issue
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <div style="display:grid;gap:20px">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2>Lending Rules &amp; Stock Safety</h2>
+                <p>Enforced automatically by the MongoDB backend</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul style="margin:0;padding-left:18px;color:var(--text-secondary);display:grid;gap:10px;font-size:13.5px">
+                <li>Only members with <strong>Active</strong> status can borrow books.</li>
+                <li>Maximum active books per member: <strong id="rule-max-books">5</strong>.</li>
+                <li>Default borrowing period: <strong id="rule-borrow-days">14</strong> days.</li>
+                <li>Every issue atomically decrements <code>availableCopies</code> and increments <code>issuedCopies</code>.</li>
+                <li>Duplicate active loans of the same title to the same member are prevented.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="card" id="selected-member-card" hidden>
+            <div class="card-header">
+              <div>
+                <h2>Selected Member Summary</h2>
+                <p id="sel-member-id"></p>
+              </div>
+            </div>
+            <div class="card-body" id="sel-member-details"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

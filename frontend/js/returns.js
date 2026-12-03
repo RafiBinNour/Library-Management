@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Book Return Controller (Search, Overdue Detection, Atomic Return)
+   ========================================================================== */
+'use strict';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const ctx = await App.initShell({ page: 'returns', title: 'Return Books', breadcrumb: 'Return Books' });
+  if (!ctx) return;
+
+  const searchInput = document.getElementById('return-search');
+  const statusSelect = document.getElementById('return-status-filter');
+  const tbody = document.getElementById('returns-tbody');
+  let currencySymbol = ctx.settings?.currencySymbol || '৳';
+
+  async function loadActiveLoans() {
+    const params = new URLSearchParams({
+      search: searchInput.value.trim(),
+      status: statusSelect.value,
+    });
+
+    try {
+      const res = await App.api(`/api/transactions/issued?${params.toString()}`);
+      const { items, fineRate, currencySymbol: cur } = res.data;
+      currencySymbol = cur || currencySymbol;
+
+      document.getElementById('fine-rate-banner').innerHTML = `
+        <i data-lucide="info"></i>
+        <span>Daily overdue fine rate is <strong>${App.escapeHTML(App.formatMoney(fineRate, currencySymbol))}</strong> per day. Book stock is restored atomically upon return confirmation.</span>
+      `;
+      document.getElementById('returns-count-label').textContent =
+        `${items.length} active loan${items.length === 1 ? '' : 's'} currently checked out`;
+
+      renderRows(items);
+      App.refreshIcons();
+    } catch (err) {
+      App.toast(err.message || 'Failed to load issued books.', 'error');
+    }
+  }
+
+  function renderRows(items) {
+    if (!items.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <div class="empty-state-icon"><i data-lucide="check-circle-2"></i></div>
+              <h3>No active loans found</h3>
+              <p>All issued books have been returned or no active loans match your search.</p>
+            </div>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = items
+      .map((tx) => {
+        const memberName = tx.member?.fullName || tx.memberSnapshot?.fullName || 'Unknown';
+        const memberId = tx.member?.memberId || tx.memberSnapshot?.memberId || '';
+        const bookTitle = tx.book?.title || tx.bookSnapshot?.title || 'Unknown Book';
+
+        return `
+          <tr>
+            <td class="mono">${App.escapeHTML(tx.transactionId)}</td>
+            <td>
+              <div class="cell-title">${App.escapeHTML(memberName)}</div>
+              <div class="cell-sub mono">${App.escapeHTML(memberId)}</div>
+            </td>
+            <td>
+              <div class="cell-title">${App.escapeHTML(bookTitle)}</div>
+              <div class="cell-sub mono">${App.escapeHTML(tx.book?.isbn || tx.bookSnapshot?.isbn || '')}</div>
+            </td>
+            <td>${App.escapeHTML(App.formatDate(tx.issueDate))}</td>
+            <td>${App.escapeHTML(App.formatDate(tx.dueDate))}</td>
+            <td>
+              ${App.badge(tx.status)}
+              ${
+                tx.lateDays > 0
+                  ? `<div class="cell-sub" style="color:var(--danger-text);font-weight:650">${tx.lateDays}d overdue · ${App.escapeHTML(App.formatMoney(tx.estimatedFine, currencySymbol))}</div>`
+                  : ''
+              }
+            </td>
+            <td>
+              <button type="button" class="btn btn-sm" data-return-id="${App.escapeHTML(tx._id)}">
+                Return Book
+              </button>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.querySelectorAll('[data-return-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tx = items.find((x) => x._id === btn.dataset.returnId);
+        if (tx) handleReturn(tx);
+      });
+    });
+  }
+
+  async function handleReturn(tx) {
+    const bookTitle = tx.book?.title || tx.bookSnapshot?.title || 'Book';
+    const memberName = tx.member?.fullName || tx.memberSnapshot?.fullName || 'Member';
+    const memberCode = tx.member?.memberId || tx.memberSnapshot?.memberId || '';
+
+    const ok = await App.confirmAction({
+      title: 'Confirm Book Return',
+      message: `Mark “${bookTitle}” as returned today and restore 1 copy to available inventory?`,
+      summary: [
+        ['Transaction ID', tx.transactionId],
+        ['Member', `${memberName} (${memberCode})`],
+        ['Due Date', App.formatDate(tx.dueDate)],
+        ['Overdue Days', String(tx.lateDays || 0)],
+        ['Estimated Fine', App.formatMoney(tx.estimatedFine || 0, currencySymbol)],
+      ],
+      confirmLabel: 'Confirm Return',
+    });
+    if (!ok) return;
+
+    try {
+      const res = await App.api('/api/transactions/return', {
+        method: 'POST',
+        body: { transactionId: tx._id },
+      });
+      App.toast(res.message, 'success');
+      App.loadIssuedNavBadge();
+      App.loadNotifications();
+      await loadActiveLoans();
+    } catch (err) {
+      App.toast(err.message, 'error');
+    }
+  }
+
+  searchInput.addEventListener('input', App.debounce(loadActiveLoans, 220));
+  statusSelect.addEventListener('change', loadActiveLoans);
+
+  await loadActiveLoans();
+});
