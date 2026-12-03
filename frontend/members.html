@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Members — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/members.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">YOUR COMMUNITY</div>
+          <h1>Members</h1>
+          <p>Owner-managed library member directory with auto-generated Member IDs and borrowing tracking.</p>
+        </div>
+        <div class="page-head-actions">
+          <button type="button" class="btn" id="add-member-btn">
+            <i data-lucide="user-plus"></i> Add Member
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-input-wrap toolbar-grow">
+          <i data-lucide="search"></i>
+          <input type="search" id="member-search" class="input" placeholder="Search by name, Member ID, phone, or email...">
+        </div>
+        <select id="member-status-filter" class="select" style="width:auto;min-width:160px" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Member Directory</h2>
+            <p id="members-count-label">Loading members...</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Member ID</th>
+                <th>Phone</th>
+                <th>Active / Overdue</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="members-tbody">
+              <tr><td colspan="6"><div class="empty-state"><p>Loading members...</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="members-pagination"></div>
+      </section>
+    </div>
+  </div>
+</body>
+
+</html>

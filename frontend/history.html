@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Borrowing History — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/history.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">PERMANENT AUDIT LOG</div>
+          <h1>Borrowing History</h1>
+          <p>Complete archive of every book issued, overdue, and returned across the library.</p>
+        </div>
+        <div class="page-head-actions">
+          <button type="button" class="btn btn-secondary" id="export-history-btn">
+            <i data-lucide="download"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-input-wrap toolbar-grow">
+          <i data-lucide="search"></i>
+          <input type="search" id="history-search" class="input" placeholder="Search transaction ID, member, or book...">
+        </div>
+        <select id="history-status" class="select" style="width:auto;min-width:140px" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="issued">Issued</option>
+          <option value="overdue">Overdue</option>
+          <option value="returned">Returned</option>
+        </select>
+        <select id="history-member" class="select" style="width:auto;min-width:165px" aria-label="Filter by member">
+          <option value="all">All members</option>
+        </select>
+        <select id="history-book" class="select" style="width:auto;min-width:165px" aria-label="Filter by book">
+          <option value="all">All books</option>
+        </select>
+        <input type="date" id="history-from" class="input" style="width:auto" aria-label="From date" title="From date">
+        <input type="date" id="history-to" class="input" style="width:auto" aria-label="To date" title="To date">
+        <select id="history-sort" class="select" style="width:auto;min-width:155px" aria-label="Sort transactions">
+          <option value="issueDate_desc">Newest issued</option>
+          <option value="issueDate_asc">Oldest issued</option>
+          <option value="dueDate_asc">Due date (soonest)</option>
+          <option value="dueDate_desc">Due date (latest)</option>
+        </select>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>All Borrowing Transactions</h2>
+            <p id="history-count-label">Loading transactions...</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Member</th>
+                <th>Book Title</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
+                <th>Fine</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="8"><div class="empty-state"><p>Loading borrowing history...</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="history-pagination"></div>
+      </section>
+    </div>
+  </div>
+</body>
+
+</html>

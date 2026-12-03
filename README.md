@@ -1,57 +1,322 @@
-# BookNest — Library Management Website
+# RBN's Library Workspace — Complete Library Management System
 
-HTML, CSS এবং সাধারণ JavaScript দিয়ে তৈরি একটি ছোট লাইব্রেরি ম্যানেজমেন্ট ওয়েবসাইট। কোনো Python, ডাটাবেস সার্ভার, npm বা ইন্টারনেট সংযোগ ছাড়াই কম্পিউটারের আধুনিক ব্রাউজারে এটি ব্যবহার করা যায়।
+A full-stack, owner-managed Library Management System built with **HTML5, CSS3, Vanilla JavaScript (ES6+), Node.js, Express.js, and MongoDB (Mongoose)**.
 
-## দ্রুত চালু করুন
+Designed with a calm, minimalist commercial SaaS aesthetic and engineered for real-world library operations — featuring a **Programming & Technology-first book catalogue**, owner-only authentication, atomic book copy tracking, multi-book lending, overdue detection, Chart.js analytics, and CSV/PDF reporting.
 
-1. ZIP ফাইলটি ডাউনলোড করে **Extract All** করুন।
-2. `library_website` ফোল্ডারে `index.html` ফাইলটি ডাবল-ক্লিক করুন।
-3. Chrome, Edge বা Firefox-এ ড্যাশবোর্ড খুলবে।
+---
 
-অথবা VS Code-এ ফোল্ডারটি খুলে `index.html`-এ রাইট-ক্লিক করে **Open with Live Server** ব্যবহার করতে পারেন (Live Server এক্সটেনশন থাকলে)।
+## 1. Project Overview
 
-প্রথমবার খুললে কিছু নমুনা বই, সদস্য ও লোন দেখাবে। প্রয়োজনে সম্পাদনা করুন। যেসব বইয়ের লোন ইতিহাস আছে সেগুলো ইতিহাস রক্ষার জন্য ডিলিট করা যায় না।
+**RBN's Library Workspace** is managed exclusively by a single **Library Owner / Admin**.
 
-## কী কী করা যায়
+- There is **no public registration**, **no public user login**, and **no member login**.
+- Members are owner-managed records with auto-generated Member IDs.
+- All application data is stored in **MongoDB** through a secured **Express.js REST API** — never in `localStorage`, and never accessed directly from frontend JavaScript.
 
-- **Overview:** বই ও সদস্যের সংখ্যা, চলমান/মেয়াদোত্তীর্ণ লোন, সাম্প্রতিক কার্যকলাপ এবং সংগ্রহের সারসংক্ষেপ।
-- **Books:** বই যোগ, সম্পাদনা, অনুসন্ধান, উপলব্ধতা ফিল্টার এবং ইতিহাসবিহীন বই ডিলিট। কপি সংখ্যার হিসাব স্বয়ংক্রিয়।
-- **Members:** সদস্য যোগ/সম্পাদনা, অনুসন্ধান, ইতিহাস দেখা এবং সক্রিয়/নিষ্ক্রিয় করা। চলমান লোন থাকলে নিষ্ক্রিয় করা যায় না।
-- **Issue books:** সক্রিয় সদস্যকে উপলব্ধ কপি ইস্যু; ইস্যু ও ফেরতের তারিখ নির্ধারণ। একই সদস্য একই বই একসঙ্গে দুবার নিতে পারে না।
-- **Return books:** বর্তমান লোন ফেরত দেওয়া; নিশ্চিত করার আগে বিলম্বের দিন ও জরিমানা দেখা। জরিমানা = মেয়াদোত্তীর্ণ দিন × সেটিংসে থাকা বর্তমান দৈনিক হার।
-- **Borrowing history:** লোন দেখা, অনুসন্ধান/ফিল্টার এবং CSV ডাউনলোড।
-- **Reports & analytics:** ছয় মাসের ঋণের চার্ট, জনপ্রিয় বই/সদস্য ও মেয়াদোত্তীর্ণ লোন; বইয়ের সারসংক্ষেপ CSV ডাউনলোড।
-- **Settings:** লাইব্রেরির নাম, ডিফল্ট ইস্যুর মেয়াদ, জরিমানার হার ও JSON ব্যাকআপ/রিস্টোর।
+---
 
-## তথ্য কোথায় থাকে? গুরুত্বপূর্ণ সীমাবদ্ধতা
+## 2. Main Features
 
-এই সংস্করণে তথ্য **ব্রাউজারের localStorage-এ** থাকে—SQLite বা কোনো অনলাইন সার্ভারে নয়। এটি আগের Python ডেস্কটপ অ্যাপের ডাটাবেসের সঙ্গে স্বয়ংক্রিয়ভাবে যুক্ত নয়।
+- **Owner-Only Authentication:** Secure login page with show/hide password, remember-me option, bcrypt password hashing, JWT in HTTP-only cookies, login rate limiting, and server-side route protection for all dashboard pages and APIs.
+- **Executive Owner Dashboard:** Live MongoDB statistics (Total Books, Total Copies, Total Members, Books on Loan, Available Books, Overdue Books), Hero banner, Recent Borrowing Activity, Workspace Activity Log, Quick Actions, and Collection Overview bars.
+- **Book Management (CRUD):** Add, edit, delete, search, filter by category/author/availability, sort by title/publication year/date added, table & card views, pagination, book cover image uploads (Multer), and dedicated Book Details profiles.
+- **Programming & Technology Priority Categories:** 63 curated categories prioritizing **Programming Languages** (C, C++, Java, Python, JavaScript, TypeScript, PHP, C#, Go, Rust, Kotlin, Swift, Ruby), **Software Development** (DSA, OOP, System Design, Clean Code, SQL, NoSQL, APIs, etc.), **Advanced Technology** (AI, ML, Deep Learning, Cybersecurity, Cloud, DevOps, Blockchain, etc.), plus General categories — with safe deletion rules.
+- **Author Management:** Full CRUD, optional author photos, biographies, countries, and per-author book listings.
+- **Member Management:** Owner-managed member profiles, auto-generated unique Member IDs (`RBN-M...`), search, status filters (`active` / `inactive` / `suspended`), active/overdue counts, and dedicated Member Details pages.
+- **Book Issue System:** Searchable member picker + multi-book selector, availability validation, borrowing limits, and atomic MongoDB stock updates preserving `totalCopies = availableCopies + issuedCopies`.
+- **Book Return System:** Search by Member ID, name, or book title; live overdue day & fine calculation; atomic return preventing double returns.
+- **Borrowing History:** Permanent audit archive with search, date range, member, book, status filters, sorting, pagination, and Excel-safe CSV export.
+- **Reports & Analytics (Chart.js):** Monthly Borrowing vs. Returns, Books by Category, Most Popular Categories, Overdue/Loan Status breakdown, Most Borrowed Books, Member Activity, date/category filters, CSV export, and print-ready PDF export.
+- **Settings & Notifications:** Library info, logo upload, borrowing rules, fine rate, currency symbol, owner profile & avatar upload, password change, and live unread notification dropdown.
 
-- একই ব্রাউজার, একই ডিভাইস ও একই ওয়েব ঠিকানায় আবার খুললে তথ্য সাধারণত থেকে যায়। Live Server, `file://`, অথবা অন্য হোস্ট/পোর্ট আলাদা storage ব্যবহার করতে পারে।
-- অন্য ডিভাইস বা ব্রাউজারে তথ্য স্বয়ংক্রিয়ভাবে দেখা যাবে না। প্রাইভেট ব্রাউজিং শেষ করলে বা ব্রাউজারের সাইট ডেটা মুছে দিলে তথ্য হারাতে পারে। ব্রাউজারের নিরাপত্তা সেটিংসের কারণে সরাসরি `file://`-এ storage আচরণ ভিন্ন হতে পারে; দরকার হলে Live Server ব্যবহার করুন।
-- **Settings → Download JSON backup** দিয়ে নিয়মিত ব্যাকআপ রাখুন। একই পেজে **Restore backup** বেছে সেটি ফেরত আনা যায়। রিস্টোর করলে বর্তমান তথ্য প্রতিস্থাপিত হবে; কেবল বিশ্বস্ত ব্যাকআপ ব্যবহার করুন।
-- এতে লগইন, একাধিক ব্যবহারকারীর সমন্বয় বা সার্ভার-সাইড নিরাপত্তা নেই। তাই ব্যক্তিগত/সংবেদনশীল তথ্য দিয়ে অনলাইনে প্রকাশ বা বাস্তব প্রতিষ্ঠানের বহু-ব্যবহারকারী সিস্টেম হিসেবে ব্যবহার করা উচিত নয়।
-- `localStorage` অনুমতি বন্ধ থাকলে বা জায়গা ফুরিয়ে গেলে সংরক্ষণ ব্যর্থ হতে পারে।
+---
 
-## ফাইল পরিচিতি
+## 3. Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript (ES6+), Google Fonts (`Playfair Display`, `Inter`, `DM Sans`), Lucide Icons, Chart.js |
+| **Backend** | Node.js, Express.js, Multer, Helmet, Express Rate Limit, Express Validator, Cookie Parser, CORS |
+| **Database** | MongoDB, Mongoose ODM |
+| **Authentication** | bcryptjs password hashing, JWT stored in `HttpOnly` cookies |
+
+---
+
+## 4. Screenshots
+
+> Run the application locally and open `http://localhost:5000` to view:
+> - **Owner Sign In** (`/login.html`) — split-panel dark teal & cream minimalist login
+> - **Overview Dashboard** (`/index.html`) — dark teal collapsible sidebar, sage-green hero banner, 6 live stat cards, recent activity & quick actions
+> - **Books Catalogue** (`/books.html`) — table & cover-card views, Programming/Tech priority filters, cover upload modal
+> - **Reports & Analytics** (`/reports.html`) — Chart.js interactive visualizations & CSV/PDF export
+
+---
+
+## 5. Project Folder Structure
 
 ```text
-library_website/
-├── index.html   # পেজের কাঠামো ও ডায়ালগ
-├── style.css    # রং, লেআউট, কার্ড ও মোবাইল রেসপনসিভ ডিজাইন
-├── script.js    # ডেটা, নিয়ম, পেজ দেখানো, ফর্ম, রিপোর্ট ও ব্যাকআপ
-└── README.md    # চালানো, ব্যবহার ও সীমাবদ্ধতার নির্দেশনা
+Library-Management/
+├── frontend/
+│   ├── login.html
+│   ├── index.html
+│   ├── books.html
+│   ├── book-details.html
+│   ├── categories.html
+│   ├── authors.html
+│   ├── members.html
+│   ├── member-details.html
+│   ├── issue-books.html
+│   ├── return-books.html
+│   ├── history.html
+│   ├── reports.html
+│   ├── settings.html
+│   ├── css/
+│   │   ├── style.css
+│   │   ├── dashboard.css
+│   │   ├── components.css
+│   │   ├── forms.css
+│   │   └── responsive.css
+│   └── js/
+│       ├── app.js
+│       ├── auth.js
+│       ├── dashboard.js
+│       ├── books.js
+│       ├── book-details.js
+│       ├── categories.js
+│       ├── authors.js
+│       ├── members.js
+│       ├── member-details.js
+│       ├── issue.js
+│       ├── returns.js
+│       ├── history.js
+│       ├── reports.js
+│       └── settings.js
+├── backend/
+│   ├── config/
+│   │   └── database.js
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── authorController.js
+│   │   ├── bookController.js
+│   │   ├── categoryController.js
+│   │   ├── dashboardController.js
+│   │   ├── memberController.js
+│   │   ├── notificationController.js
+│   │   ├── reportController.js
+│   │   ├── settingsController.js
+│   │   └── transactionController.js
+│   ├── middleware/
+│   │   ├── auth.js
+│   │   ├── errorHandler.js
+│   │   ├── sanitize.js
+│   │   ├── upload.js
+│   │   └── validate.js
+│   ├── models/
+│   │   ├── ActivityLog.js
+│   │   ├── Admin.js
+│   │   ├── Author.js
+│   │   ├── Book.js
+│   │   ├── BorrowTransaction.js
+│   │   ├── Category.js
+│   │   ├── LibrarySettings.js
+│   │   ├── Member.js
+│   │   └── Notification.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── authorRoutes.js
+│   │   ├── bookRoutes.js
+│   │   ├── categoryRoutes.js
+│   │   ├── dashboardRoutes.js
+│   │   ├── memberRoutes.js
+│   │   ├── notificationRoutes.js
+│   │   ├── reportRoutes.js
+│   │   ├── settingsRoutes.js
+│   │   └── transactionRoutes.js
+│   ├── services/
+│   │   ├── activityService.js
+│   │   └── transactionService.js
+│   ├── utils/
+│   │   ├── defaultCategories.js
+│   │   └── helpers.js
+│   └── server.js
+├── scripts/
+│   ├── createAdmin.js
+│   └── seedCategories.js
+├── uploads/
+│   ├── book-covers/
+│   ├── avatars/
+│   └── logos/
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
 ```
 
-### শেখার জন্য
+---
 
-- **HTML:** `header`, `nav`, `main`, `dialog` পেজের অংশগুলো তৈরি করে।
-- **CSS:** Flexbox ও Grid দিয়ে লেআউট, media query দিয়ে ছোট স্ক্রিনের ডিজাইন তৈরি করা হয়েছে।
-- **JavaScript:** অবজেক্ট ও অ্যারে ডেটা ধরে; ফাংশন দিয়ে লোনের হিসাব করা হয়; event listener ক্লিক ও ফর্ম সামলায়; `localStorage` তথ্য সংরক্ষণ করে।
+## 6. Installation Instructions
 
-## সমস্যা হলে
+```bash
+git clone <your-repository-url>
+cd Library-Management
+npm install
+```
 
-- **পেজে শুধু লেখা, ডিজাইন নেই:** ZIP থেকে সম্পূর্ণ ফোল্ডার extract হয়েছে কি না দেখুন; `style.css` ও `script.js` অবশ্যই `index.html`-এর পাশে থাকতে হবে।
-- **বাটন কাজ করে না:** ব্রাউজারে JavaScript চালু আছে কি না দেখুন। আধুনিক Chrome, Edge বা Firefox ব্যবহার করুন।
-- **তথ্য দেখা যাচ্ছে না:** আগের মতো একই ব্রাউজার ও ঠিকানা ব্যবহার করুন। প্রয়োজনে সংরক্ষিত JSON ব্যাকআপ রিস্টোর করুন।
-- **কপি বা সদস্য ডিলিট/নিষ্ক্রিয় হচ্ছে না:** সংশ্লিষ্ট বইয়ের ইতিহাস বা সদস্যের সক্রিয় লোন আছে কি না পরীক্ষা করুন; এটি ইতিহাস ও স্টক রক্ষার নিয়ম।
+---
+
+## 7. Node.js Setup
+
+- **Node.js v18+** (v20 or v22 LTS recommended) and **npm v9+**.
+- Verify installation:
+
+```bash
+node -v
+npm -v
+```
+
+---
+
+## 8. MongoDB Configuration
+
+You can use either **Local MongoDB** or **MongoDB Atlas (Cloud)**:
+
+### Option A — Local MongoDB
+1. Install MongoDB Community Server and ensure the `mongod` service is running.
+2. Set in `.env`:
+   ```env
+   MONGODB_URI=mongodb://127.0.0.1:27017/rbns_library_workspace
+   ```
+
+### Option B — MongoDB Atlas
+1. Create a free cluster at [mongodb.com/atlas](https://www.mongodb.com/atlas).
+2. Create a database user and allow your IP address in Network Access.
+3. Copy the connection string into `.env`:
+   ```env
+   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/rbns_library_workspace?retryWrites=true&w=majority
+   ```
+   *(Atlas clusters support MongoDB multi-document transactions automatically!)*
+
+---
+
+## 9. Environment Variables
+
+Copy `.env.example` to `.env` and update the values:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `NODE_ENV` | Runtime mode (`development` or `production`) | `development` |
+| `PORT` | HTTP server port | `5000` |
+| `HOST` | Bind address | `0.0.0.0` |
+| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/rbns_library_workspace` |
+| `JWT_SECRET` | Strong secret (32+ chars) for signing auth cookies | Generate with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `JWT_EXPIRES_IN` | Standard session duration | `1d` |
+| `JWT_REMEMBER_EXPIRES_IN` | "Remember Me" session duration | `30d` |
+| `COOKIE_SECURE` | Set `true` behind HTTPS | `false` |
+| `CORS_ORIGIN` | Allowed frontend origin | `http://localhost:5000` |
+| `ADMIN_NAME` | Initial owner display name (seed script) | `Library Admin` |
+| `ADMIN_USERNAME` | Initial owner username (seed script) | `admin` |
+| `ADMIN_EMAIL` | Initial owner email (seed script) | `admin@rbnslibrary.local` |
+| `ADMIN_PASSWORD` | Initial owner password (min 8 chars) | `ChangeMe123!` |
+
+---
+
+## 10. Owner Account Creation
+
+Run the secure seed script once to create the single **Library Owner** account, initialize `LibrarySettings`, and seed the 63 Programming & Library categories:
+
+```bash
+npm run seed:admin
+```
+
+To re-seed only the standard categories later without touching owner credentials:
+
+```bash
+npm run seed:categories
+```
+
+---
+
+## 11. How to Run the Project
+
+```bash
+# Development mode (auto-restarts on file changes)
+npm run dev
+
+# Production mode
+npm start
+```
+
+Open your browser at **http://localhost:5000** — unauthenticated requests automatically redirect to **`/login.html`**.
+
+---
+
+## 12. API Documentation
+
+All endpoints under `/api/*` (except `/api/auth/login`, `/api/auth/logout`, and `/api/health`) require a valid owner authentication cookie.
+
+### Authentication
+- `POST /api/auth/login` — Authenticate owner & set HTTP-only JWT cookie
+- `POST /api/auth/logout` — Clear auth cookie
+- `GET /api/auth/me` — Fetch authenticated owner profile + library settings
+- `PUT /api/auth/profile` — Update owner profile (`multipart/form-data` with optional `avatar`)
+- `POST /api/auth/change-password` — Change owner password
+
+### Dashboard
+- `GET /api/dashboard/stats` — Live MongoDB counts, copy totals, and recent loans
+- `GET /api/dashboard/recent-activity` — Recent workspace activity log
+
+### Books
+- `GET /api/books` — List books (`search`, `category`, `author`, `availability`, `sort`, `page`, `limit`)
+- `GET /api/books/:id` — Detailed book profile + borrowing stats & history
+- `POST /api/books` — Create book (`multipart/form-data` with optional `coverImage`)
+- `PUT /api/books/:id` — Update book (`multipart/form-data`)
+- `DELETE /api/books/:id` — Delete book (blocked if on loan or has history)
+
+### Categories & Authors
+- `GET /api/categories`, `GET /api/categories/:id`, `POST /api/categories`, `PUT /api/categories/:id`, `DELETE /api/categories/:id`, `POST /api/categories/seed`
+- `GET /api/authors`, `GET /api/authors/:id`, `POST /api/authors`, `PUT /api/authors/:id`, `DELETE /api/authors/:id`
+
+### Members
+- `GET /api/members` — List members (`search`, `status`, `page`, `limit`)
+- `GET /api/members/:id` — Member profile, active loans, overdue count & history
+- `POST /api/members`, `PUT /api/members/:id`, `DELETE /api/members/:id`
+
+### Transactions (Issue, Return, History)
+- `POST /api/transactions/issue` — Atomically issue one or multiple books (`memberId`, `bookIds[]`, `issueDate`, `dueDate`, `notes`)
+- `GET /api/transactions/issued` — List active & overdue loans (`search`, `status`)
+- `POST /api/transactions/return` — Atomically return a book & compute overdue fine (`transactionId`)
+- `GET /api/transactions/overdue` — List overdue loans
+- `GET /api/transactions/history` — Paginated borrowing archive (`search`, `status`, `member`, `book`, `dateFrom`, `dateTo`, `sort`)
+- `GET /api/transactions/history/export` — Download filtered borrowing history CSV
+
+### Reports, Settings & Notifications
+- `GET /api/reports/overview`, `GET /api/reports/categories`, `GET /api/reports/borrowing`, `GET /api/reports/popular-books`, `GET /api/reports/export/csv`
+- `GET /api/settings`, `PUT /api/settings`
+- `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `PATCH /api/notifications/read-all`
+
+---
+
+## 13. Security Information
+
+- **Password Hashing:** `bcryptjs` with 12 salt rounds; password hashes are excluded from queries (`select: false`).
+- **HTTP-Only Cookies:** Auth tokens are stored in `HttpOnly`, `SameSite=Lax` cookies (never exposed to `document.cookie` or `localStorage`).
+- **Rate Limiting:** Strict 15-minute window login rate limiter (`10 attempts`) + global API limiter.
+- **HTTP Security Headers:** Configured via `helmet` with Content Security Policy.
+- **NoSQL Injection Defense:** Recursive request sanitizer strips `$` and `.` operator keys and prototype-pollution keys from `body`, `query`, and `params`.
+- **Safe File Uploads:** `multer` v2 validates image MIME types (`jpeg`, `png`, `webp`, `gif`), enforces a 3 MB limit, generates randomized filenames, and prevents path traversal on cleanup.
+- **CSV Formula Injection Defense:** All exported CSV cells escape leading `=`, `+`, `@`, and `-` characters.
+
+---
+
+## 14. Troubleshooting Guide
+
+- **`MONGODB_URI is not defined`**: Copy `.env.example` to `.env` and configure `MONGODB_URI` and `JWT_SECRET`.
+- **`MongoServerSelectionError` / connection refused**: Verify your local `mongod` service is running or that your IP address is whitelisted in MongoDB Atlas Network Access.
+- **Cannot log in after setup**: Run `npm run seed:admin` to create or reset the owner account credentials.
+- **Cover image upload rejected**: Ensure the file is JPEG, PNG, WebP, or GIF and under 3 MB.
+- **Cannot delete a category / author / book / member**: The backend intentionally protects referential and audit integrity — reassign books before deleting a category/author, and mark members with borrowing history as `inactive` instead of deleting them.

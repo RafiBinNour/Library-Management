@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183D40">
+  <title>Return Books — RBN's Library Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/returns.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+    <div id="page-content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">LENDING DESK</div>
+          <h1>Return Books</h1>
+          <p>Search issued loans by Member ID, member name, or book title and process returns safely.</p>
+        </div>
+        <div class="page-head-actions">
+          <a href="/issue-books.html" class="btn"><i data-lucide="plus"></i> Issue New Book</a>
+        </div>
+      </div>
+
+      <div class="notice-banner" id="fine-rate-banner">
+        <i data-lucide="info"></i>
+        <span>Overdue returns are detected automatically and book copies are restored atomically upon confirmation.</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-input-wrap toolbar-grow">
+          <i data-lucide="search"></i>
+          <input type="search" id="return-search" class="input" placeholder="Search by Member ID, member name, transaction ID, or book title...">
+        </div>
+        <select id="return-status-filter" class="select" style="width:auto;min-width:165px" aria-label="Filter active loans">
+          <option value="all">All active loans</option>
+          <option value="issued">Issued (on time)</option>
+          <option value="overdue">Overdue only</option>
+        </select>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Active Loans</h2>
+            <p id="returns-count-label">Loading active loans...</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Member</th>
+                <th>Book Title</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status / Fine</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="returns-tbody">
+              <tr><td colspan="7"><div class="empty-state"><p>Loading active loans...</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+
+</html>
