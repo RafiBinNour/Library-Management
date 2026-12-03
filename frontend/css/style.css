@@ -118,15 +118,15 @@ img {
   outline-offset: 2px;
 }
 
-/* Smooth page entrance */
+/* Smooth, snappy page entrance */
 .page-enter {
-  animation: fadeSlideUp 0.28s ease-out both;
+  animation: fadeSlideUp 0.12s ease-out both;
 }
 
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
