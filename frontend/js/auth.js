@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .catch(() => {});
 
   // Prefetch core dashboard assets so post-login navigation is instantaneous
-  ['/css/dashboard.css?v=20261203c', '/js/app.js?v=20261203c', '/js/dashboard.js?v=20261203c'].forEach((href) => {
+  ['/css/dashboard.css?v=20261203d', '/js/app.js?v=20261203d', '/js/dashboard.js?v=20261203d'].forEach((href) => {
     const link = document.createElement('link');
     link.rel = 'prefetch';
     link.href = href;

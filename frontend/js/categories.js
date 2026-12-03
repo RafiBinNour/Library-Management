@@ -3,7 +3,7 @@
    ========================================================================== */
 'use strict';
 
-document.addEventListener('DOMContentLoaded', async () => {
+App.registerPage('/categories.html', async () => {
   const ctx = await App.initShell({ page: 'categories', title: 'Categories', breadcrumb: 'Categories' });
   if (!ctx) return;
 
