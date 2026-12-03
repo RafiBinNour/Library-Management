@@ -101,6 +101,12 @@ const bookSchema = new mongoose.Schema(
       min: [0, 'Price cannot be negative.'],
       default: 0,
     },
+    availabilityPolicy: {
+      type: String,
+      enum: ['available', 'reference-only'],
+      default: 'available',
+      index: true,
+    },
     dateAdded: {
       type: Date,
       default: Date.now,

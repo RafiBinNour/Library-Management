@@ -215,7 +215,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Update Owner Profile
   document.getElementById('owner-profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const fd = new FormData(e.target);
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalHTML = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span> Updating...';
+    }
+    const fd = new FormData(form);
     if (!fd.get('avatar')?.size) fd.delete('avatar');
 
     try {
@@ -225,12 +232,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       App.toast(res.message, 'success');
     } catch (err) {
       App.toast(err.message, 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHTML;
+      }
     }
   });
 
   // Change Owner Password
   document.getElementById('change-password-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const form = e.target;
     const currentPassword = document.getElementById('current-password').value;
     const newPassword = document.getElementById('new-password').value;
     const confirmPassword = document.getElementById('confirm-new-password').value;
@@ -240,15 +253,27 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalHTML = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span> Updating...';
+    }
+
     try {
       const res = await App.api('/api/auth/change-password', {
         method: 'POST',
         body: { currentPassword, newPassword },
       });
-      e.target.reset();
+      form.reset();
       App.toast(res.message, 'success');
     } catch (err) {
       App.toast(err.message, 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHTML;
+      }
     }
   });
 });

@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       categoriesList = res.data.items || [];
       renderCategories();
       App.refreshIcons();
+      App.observeReveals(grid);
     } catch (err) {
       App.toast(err.message || 'Failed to load categories.', 'error');
     }

@@ -117,7 +117,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="book-cards-grid">
           ${items
             .map((b) => {
-              const avail = b.availableCopies > 0;
+              const isRef = b.availabilityPolicy === 'reference-only';
+              const avail = !isRef && b.availableCopies > 0;
               return `
                 <article class="book-card">
                   <a class="book-card-cover" href="/book-details.html?id=${encodeURIComponent(b._id)}">
@@ -130,7 +131,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                   <div class="book-card-body">
                     <div>
                       ${b.category?.isPriorityTech ? '<span class="badge tech">Tech</span> ' : ''}
-                      <span class="badge ${avail ? '' : 'unavailable'}">${avail ? `${b.availableCopies}/${b.totalCopies} available` : 'Out of stock'}</span>
+                      ${
+                        isRef
+                          ? '<span class="badge reference-only">Reference Only</span>'
+                          : `<span class="badge ${avail ? '' : 'unavailable'}">${avail ? `${b.availableCopies}/${b.totalCopies} available` : 'Out of stock'}</span>`
+                      }
                     </div>
                     <a class="book-card-title" href="/book-details.html?id=${encodeURIComponent(b._id)}">${App.escapeHTML(b.title)}</a>
                     <div class="book-card-meta">${App.escapeHTML(b.author?.fullName || 'Unknown Author')}</div>
@@ -167,7 +172,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             <tbody>
               ${items
                 .map((b) => {
-                  const avail = b.availableCopies > 0;
+                  const isRef = b.availabilityPolicy === 'reference-only';
+                  const avail = !isRef && b.availableCopies > 0;
+                  const statusBadge = isRef
+                    ? App.badge('Reference Only', 'reference-only')
+                    : App.badge(avail ? 'Available' : 'Unavailable', avail ? 'available' : 'unavailable');
                   return `
                     <tr>
                       <td>
@@ -188,7 +197,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                       <td class="mono">${App.escapeHTML(b.isbn)}</td>
                       <td>${App.escapeHTML(b.shelfNumber || '—')}</td>
                       <td><strong>${b.availableCopies}</strong> / ${b.totalCopies} <span class="cell-sub">(${b.issuedCopies} issued)</span></td>
-                      <td>${App.badge(avail ? 'Available' : 'Unavailable', avail ? 'available' : 'unavailable')}</td>
+                      <td>${statusBadge}</td>
                       <td>
                         <div class="table-actions">
                           <a class="action-btn" href="/book-details.html?id=${encodeURIComponent(b._id)}">View</a>
@@ -331,6 +340,14 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="form-group">
             <label for="bk-price">Price</label>
             <input id="bk-price" name="price" type="number" min="0" step="0.01" class="input" value="${b.price ?? 0}">
+          </div>
+
+          <div class="form-group">
+            <label for="bk-policy">Borrowing Policy</label>
+            <select id="bk-policy" name="availabilityPolicy" class="select">
+              <option value="available" ${(b.availabilityPolicy || App.getSettings()?.defaultBookAvailability || 'available') === 'available' ? 'selected' : ''}>Available for Borrowing</option>
+              <option value="reference-only" ${(b.availabilityPolicy || App.getSettings()?.defaultBookAvailability || 'available') === 'reference-only' ? 'selected' : ''}>Reference Only (Cannot Issue)</option>
+            </select>
           </div>
 
           <div class="form-group full">

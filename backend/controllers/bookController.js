@@ -4,6 +4,7 @@ const Book = require('../models/Book');
 const Author = require('../models/Author');
 const Category = require('../models/Category');
 const BorrowTransaction = require('../models/BorrowTransaction');
+const LibrarySettings = require('../models/LibrarySettings');
 const { AppError } = require('../middleware/errorHandler');
 const { toPublicUploadPath, removeUploadedFile } = require('../middleware/upload');
 const { normalizeISBN, isValidISBN, escapeRegex, parsePagination } = require('../utils/helpers');
@@ -23,8 +24,17 @@ async function listBooks(req, res, next) {
     const filter = {};
     if (category && category !== 'all') filter.category = category;
     if (author && author !== 'all') filter.author = author;
-    if (availability === 'available') filter.availableCopies = { $gt: 0 };
-    if (availability === 'unavailable') filter.availableCopies = 0;
+    const andClauses = [];
+    if (availability === 'available') {
+      filter.availableCopies = { $gt: 0 };
+      filter.availabilityPolicy = { $ne: 'reference-only' };
+    }
+    if (availability === 'unavailable') {
+      andClauses.push({ $or: [{ availableCopies: 0 }, { availabilityPolicy: 'reference-only' }] });
+    }
+    if (availability === 'reference-only') {
+      filter.availabilityPolicy = 'reference-only';
+    }
 
     if (search) {
       const rx = new RegExp(escapeRegex(search), 'i');
@@ -32,15 +42,23 @@ async function listBooks(req, res, next) {
         Author.find({ fullName: rx }).select('_id'),
         Category.find({ name: rx }).select('_id'),
       ]);
-      filter.$or = [
-        { title: rx },
-        { isbn: rx },
-        { publisher: rx },
-        { shelfNumber: rx },
-        { language: rx },
-        ...(matchingAuthors.length ? [{ author: { $in: matchingAuthors.map((a) => a._id) } }] : []),
-        ...(matchingCategories.length ? [{ category: { $in: matchingCategories.map((c) => c._id) } }] : []),
-      ];
+      andClauses.push({
+        $or: [
+          { title: rx },
+          { isbn: rx },
+          { publisher: rx },
+          { shelfNumber: rx },
+          { language: rx },
+          ...(matchingAuthors.length ? [{ author: { $in: matchingAuthors.map((a) => a._id) } }] : []),
+          ...(matchingCategories.length ? [{ category: { $in: matchingCategories.map((c) => c._id) } }] : []),
+        ],
+      });
+    }
+
+    if (andClauses.length === 1) {
+      Object.assign(filter, andClauses[0]);
+    } else if (andClauses.length > 1) {
+      filter.$and = andClauses;
     }
 
     const sortMap = {
@@ -155,12 +173,18 @@ async function createBook(req, res, next) {
       throw new AppError('Price must be a non-negative number.', 400);
     }
 
-    const [authorDoc, categoryDoc] = await Promise.all([
+    const [authorDoc, categoryDoc, settings] = await Promise.all([
       Author.findById(authorId),
       Category.findById(categoryId),
+      LibrarySettings.getOrCreate(),
     ]);
     if (!authorDoc) throw new AppError('Selected author does not exist.', 400);
     if (!categoryDoc) throw new AppError('Selected category does not exist.', 400);
+
+    const requestedPolicy = String(req.body.availabilityPolicy || '').trim();
+    const availabilityPolicy = ['available', 'reference-only'].includes(requestedPolicy)
+      ? requestedPolicy
+      : settings.defaultBookAvailability || 'available';
 
     const coverImage = req.file ? toPublicUploadPath('book-covers', req.file.filename) : '';
 
@@ -179,6 +203,7 @@ async function createBook(req, res, next) {
       availableCopies: totalCopies,
       issuedCopies: 0,
       price,
+      availabilityPolicy,
       dateAdded: req.body.dateAdded ? new Date(req.body.dateAdded) : new Date(),
     });
 
@@ -269,6 +294,12 @@ async function updateBook(req, res, next) {
     book.price = price;
     book.totalCopies = totalCopies;
     book.availableCopies = totalCopies - book.issuedCopies;
+    if (
+      req.body.availabilityPolicy &&
+      ['available', 'reference-only'].includes(req.body.availabilityPolicy)
+    ) {
+      book.availabilityPolicy = req.body.availabilityPolicy;
+    }
 
     if (req.file) {
       const oldCover = book.coverImage;

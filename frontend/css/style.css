@@ -45,11 +45,12 @@
   --shadow-md: 0 10px 30px rgba(24, 61, 64, 0.07);
   --shadow-lg: 0 24px 64px rgba(18, 45, 47, 0.28);
   --focus-ring: 0 0 0 3px rgba(40, 109, 97, 0.24);
-  --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition: 0.22s var(--ease-out);
 
   /* Typography */
   --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 *,
@@ -61,17 +62,22 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  scrollbar-gutter: stable;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  min-height: 100vh;
   background-color: var(--cream-bg);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 body.nav-open {
@@ -118,19 +124,54 @@ img {
   outline-offset: 2px;
 }
 
-/* Smooth, snappy page entrance */
+/* Smooth 60 FPS GPU-composited page entrance & scroll reveals */
 .page-enter {
-  animation: fadeSlideUp 0.12s ease-out both;
+  animation: fadeSlideUp 0.28s var(--ease-out) both;
 }
 
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 0.34s var(--ease-out), transform 0.34s var(--ease-out);
+  will-change: opacity, transform;
+}
+
+.reveal-item.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* Respect user motion preferences across the entire application */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
   }
 }
 

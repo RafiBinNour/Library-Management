@@ -12,14 +12,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=20261203">
-  <link rel="stylesheet" href="/css/dashboard.css?v=20261203">
-  <link rel="stylesheet" href="/css/components.css?v=20261203">
-  <link rel="stylesheet" href="/css/forms.css?v=20261203">
-  <link rel="stylesheet" href="/css/responsive.css?v=20261203">
-  <script defer src="/js/lucide.min.js?v=20261203"></script>
-  <script defer src="/js/app.js?v=20261203"></script>
-  <script defer src="/js/issue.js?v=20261203"></script>
+  <link rel="stylesheet" href="/css/style.css?v=20261203c">
+  <link rel="stylesheet" href="/css/dashboard.css?v=20261203c">
+  <link rel="stylesheet" href="/css/components.css?v=20261203c">
+  <link rel="stylesheet" href="/css/forms.css?v=20261203c">
+  <link rel="stylesheet" href="/css/responsive.css?v=20261203c">
+  <script defer src="/js/lucide.min.js?v=20261203c"></script>
+  <script defer src="/js/app.js?v=20261203c"></script>
+  <script defer src="/js/issue.js?v=20261203c"></script>
 </head>
 
 <body>
@@ -29,24 +29,32 @@
         <div>
           <div class="eyebrow">LENDING DESK</div>
           <h1>Issue Books</h1>
-          <p>Issue one or more available books to an active library member with atomic stock updates.</p>
+          <p>Issue one or more available books to an active library member with live Lending Rules, Grace Period, and atomic stock safety.</p>
         </div>
         <div class="page-head-actions">
+          <a href="/settings.html#fine-settings" class="btn btn-secondary"><i data-lucide="sliders-horizontal"></i> Lending Rules</a>
           <a href="/return-books.html" class="btn btn-secondary"><i data-lucide="book-down"></i> Go to Returns</a>
         </div>
       </div>
 
-      <div class="two-col-layout">
+      <div class="two-col-layout issue-layout">
         <section class="card">
           <div class="card-header">
             <div>
               <h2>New Lending Transaction</h2>
-              <p>Search and select a member, choose books, and set the due date</p>
+              <p>Search and select an active member, add available books, and review the live schedule</p>
             </div>
           </div>
           <div class="card-body">
             <form id="issue-form">
               <div class="form-grid">
+                <div class="form-group full">
+                  <div class="issue-rule-alert" id="issue-rule-alert" role="alert" hidden>
+                    <i data-lucide="alert-triangle"></i>
+                    <span id="issue-rule-alert-text"></span>
+                  </div>
+                </div>
+
                 <div class="form-group full">
                   <label for="member-picker-search">1. Select Active Member *</label>
                   <div class="search-input-wrap">
@@ -79,6 +87,26 @@
                 </div>
 
                 <div class="form-group full">
+                  <div class="loan-schedule-preview" id="loan-schedule-preview" aria-live="polite">
+                    <div class="loan-schedule-step">
+                      <span>Due Date</span>
+                      <strong id="sched-due-date">—</strong>
+                      <small id="sched-borrow-days">Default borrowing window</small>
+                    </div>
+                    <div class="loan-schedule-step">
+                      <span>Grace Period (Free Days)</span>
+                      <strong id="sched-grace-end">—</strong>
+                      <small id="sched-grace-note">No late fine during grace period</small>
+                    </div>
+                    <div class="loan-schedule-step">
+                      <span>Late Fine After Grace</span>
+                      <strong id="sched-fine-rate">—</strong>
+                      <small id="sched-fine-cap">Applies after grace period ends</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group full">
                   <label for="issue-notes">Borrowing Notes (Optional)</label>
                   <textarea id="issue-notes" name="notes" class="textarea" maxlength="500" placeholder="Condition remarks, special instructions..."></textarea>
                 </div>
@@ -99,16 +127,40 @@
             <div class="card-header">
               <div>
                 <h2>Lending Rules &amp; Stock Safety</h2>
-                <p>Enforced automatically by the MongoDB backend</p>
+                <p>Synced live from your Settings and enforced atomically in MongoDB</p>
               </div>
+              <a href="/settings.html" class="text-link">Edit Rules →</a>
             </div>
             <div class="card-body">
-              <ul style="margin:0;padding-left:18px;color:var(--text-secondary);display:grid;gap:10px;font-size:13.5px">
-                <li>Only members with <strong>Active</strong> status can borrow books.</li>
-                <li>Maximum active books per member: <strong id="rule-max-books">5</strong>.</li>
-                <li>Default borrowing period: <strong id="rule-borrow-days">14</strong> days.</li>
-                <li>Every issue atomically decrements <code>availableCopies</code> and increments <code>issuedCopies</code>.</li>
-                <li>Duplicate active loans of the same title to the same member are prevented.</li>
+              <ul class="rules-list">
+                <li>
+                  <span>Max Books Per Member</span>
+                  <strong id="rule-max-books">5</strong>
+                </li>
+                <li>
+                  <span>Default Borrowing Period</span>
+                  <strong id="rule-borrow-days">14 days</strong>
+                </li>
+                <li>
+                  <span>Grace Period (Free Days)</span>
+                  <strong id="rule-grace-days">0 days</strong>
+                </li>
+                <li>
+                  <span>Overdue Fine Rate</span>
+                  <strong id="rule-fine-rate">৳10.00/day</strong>
+                </li>
+                <li>
+                  <span>Overdue Borrowing Policy</span>
+                  <strong id="rule-overdue-policy">Blocked</strong>
+                </li>
+                <li>
+                  <span>Default Book Policy</span>
+                  <strong id="rule-availability-policy">Available for Borrowing</strong>
+                </li>
+                <li>
+                  <span>Stock Protection</span>
+                  <strong>Atomic (No negative / over-issue)</strong>
+                </li>
               </ul>
             </div>
           </section>
