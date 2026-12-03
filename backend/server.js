@@ -152,9 +152,17 @@ app.use(
   })
 );
 
-// Public static frontend stylesheets, scripts, and favicons (cached for instant page transitions)
-app.use('/css', express.static(path.join(FRONTEND_DIR, 'css'), { maxAge: '1h', etag: true }));
-app.use('/js', express.static(path.join(FRONTEND_DIR, 'js'), { maxAge: '1h', etag: true }));
+// Public static frontend stylesheets, scripts, and favicons (edge + browser cached via ?v= cache-busting)
+const STATIC_ASSET_OPTS = {
+  maxAge: '365d',
+  immutable: true,
+  etag: true,
+  setHeaders(res) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
+  },
+};
+app.use('/css', express.static(path.join(FRONTEND_DIR, 'css'), STATIC_ASSET_OPTS));
+app.use('/js', express.static(path.join(FRONTEND_DIR, 'js'), STATIC_ASSET_OPTS));
 app.get('/favicon.svg', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=604800');
   res.sendFile(path.join(FRONTEND_DIR, 'favicon.svg'));
@@ -168,12 +176,17 @@ app.get('/apple-touch-icon.png', (_req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'apple-touch-icon.png'));
 });
 
+function sendHtmlPage(res, filename) {
+  res.setHeader('Cache-Control', 'private, no-cache');
+  res.sendFile(path.join(FRONTEND_DIR, filename));
+}
+
 // Owner Login page
 app.get('/login', redirectIfAuthenticated, (_req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'login.html'));
+  sendHtmlPage(res, 'login.html');
 });
 app.get('/login.html', redirectIfAuthenticated, (_req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'login.html'));
+  sendHtmlPage(res, 'login.html');
 });
 
 // Protected Dashboard HTML Pages
@@ -193,12 +206,12 @@ const PROTECTED_PAGES = [
 ];
 
 app.get('/', requirePageAuth, (_req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
+  sendHtmlPage(res, 'index.html');
 });
 
 for (const page of PROTECTED_PAGES) {
   app.get(`/${page}`, requirePageAuth, (_req, res) => {
-    res.sendFile(path.join(FRONTEND_DIR, page));
+    sendHtmlPage(res, page);
   });
 }
 

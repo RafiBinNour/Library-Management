@@ -250,6 +250,25 @@ body {
     max-width: 100%;
   }
 
+  /* Keep notification panel cleanly inside viewport on tablets & mobile (<= 820px) */
+  .dropdown-menu.notif-panel {
+    position: fixed;
+    top: 66px;
+    right: 12px;
+    left: auto;
+    width: min(380px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 82px);
+    display: flex;
+    flex-direction: column;
+    z-index: 70;
+  }
+
+  .dropdown-menu.notif-panel .dropdown-list {
+    max-height: calc(100dvh - 148px);
+    -webkit-overflow-scrolling: touch;
+  }
+
   .app-footer {
     padding: 12px 14px 24px;
     flex-direction: column;

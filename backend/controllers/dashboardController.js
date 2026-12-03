@@ -11,64 +11,87 @@ const { ensureStarterBooksSeeded } = require('../services/catalogSeedService');
 
 async function getStats(_req, res, next) {
   try {
-    await ensureStarterBooksSeeded();
-    await syncOverdueTransactions();
+    // Run one-time catalog seed check and 60s-throttled overdue sync in parallel
+    await Promise.all([ensureStarterBooksSeeded(), syncOverdueTransactions()]);
 
     const [
-      totalBooks,
-      bookCopyAgg,
-      totalMembers,
-      activeMembers,
-      booksOnLoan,
-      overdueBooks,
+      bookAgg,
+      memberAgg,
+      loanAgg,
       totalCategories,
       totalAuthors,
       recentLoans,
+      recentActivity,
     ] = await Promise.all([
-      Book.countDocuments(),
       Book.aggregate([
         {
           $group: {
             _id: null,
+            totalBooks: { $sum: 1 },
             totalCopies: { $sum: '$totalCopies' },
             availableCopies: { $sum: '$availableCopies' },
             issuedCopies: { $sum: '$issuedCopies' },
           },
         },
       ]),
-      Member.countDocuments(),
-      Member.countDocuments({ status: 'active' }),
-      BorrowTransaction.countDocuments({ status: { $in: ['issued', 'overdue'] } }),
-      BorrowTransaction.countDocuments({ status: 'overdue' }),
+      Member.aggregate([
+        {
+          $group: {
+            _id: null,
+            totalMembers: { $sum: 1 },
+            activeMembers: {
+              $sum: { $cond: [{ $eq: ['$status', 'active'] }, 1, 0] },
+            },
+          },
+        },
+      ]),
+      BorrowTransaction.aggregate([
+        { $match: { status: { $in: ['issued', 'overdue'] } } },
+        {
+          $group: {
+            _id: null,
+            booksOnLoan: { $sum: 1 },
+            overdueBooks: {
+              $sum: { $cond: [{ $eq: ['$status', 'overdue'] }, 1, 0] },
+            },
+          },
+        },
+      ]),
       Category.countDocuments(),
       Author.countDocuments(),
       BorrowTransaction.find()
         .sort({ createdAt: -1 })
         .limit(6)
         .populate('book', 'title coverImage')
-        .populate('member', 'fullName memberId'),
+        .populate('member', 'fullName memberId')
+        .lean(),
+      ActivityLog.find().sort({ createdAt: -1 }).limit(8).lean(),
     ]);
 
-    const copies = bookCopyAgg[0] || {
+    const books = bookAgg[0] || {
+      totalBooks: 0,
       totalCopies: 0,
       availableCopies: 0,
       issuedCopies: 0,
     };
+    const members = memberAgg[0] || { totalMembers: 0, activeMembers: 0 };
+    const loans = loanAgg[0] || { booksOnLoan: 0, overdueBooks: 0 };
 
     res.json({
       success: true,
       data: {
-        totalBooks,
-        totalCopies: copies.totalCopies,
-        availableBooks: copies.availableCopies,
-        issuedCopies: copies.issuedCopies,
-        totalMembers,
-        activeMembers,
-        booksOnLoan,
-        overdueBooks,
+        totalBooks: books.totalBooks,
+        totalCopies: books.totalCopies,
+        availableBooks: books.availableCopies,
+        issuedCopies: books.issuedCopies,
+        totalMembers: members.totalMembers,
+        activeMembers: members.activeMembers,
+        booksOnLoan: loans.booksOnLoan,
+        overdueBooks: loans.overdueBooks,
         totalCategories,
         totalAuthors,
         recentLoans,
+        recentActivity,
       },
     });
   } catch (err) {
@@ -84,7 +107,8 @@ async function getRecentActivity(req, res, next) {
 
     const activities = await ActivityLog.find(filter)
       .sort({ createdAt: -1 })
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
     res.json({
       success: true,

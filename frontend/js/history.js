@@ -117,6 +117,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     el.addEventListener('change', () => loadHistory(1));
   });
 
-  await loadFilterOptions();
-  await loadHistory(1);
+  await Promise.all([loadFilterOptions(), loadHistory(1)]);
 });
