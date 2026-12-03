@@ -10,6 +10,7 @@ const router = express.Router();
 router.use(requireApiAuth);
 
 router.get('/', bookController.listBooks);
+router.post('/seed-starter', bookController.seedStarterCatalog);
 router.get('/:id', bookController.getBookById);
 router.post('/', uploadBookCover.single('coverImage'), bookController.createBook);
 router.put('/:id', uploadBookCover.single('coverImage'), bookController.updateBook);

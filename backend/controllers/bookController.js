@@ -8,9 +8,11 @@ const { AppError } = require('../middleware/errorHandler');
 const { toPublicUploadPath, removeUploadedFile } = require('../middleware/upload');
 const { normalizeISBN, isValidISBN, escapeRegex, parsePagination } = require('../utils/helpers');
 const { recordActivity } = require('../services/activityService');
+const { ensureStarterBooksSeeded, seedStarterBooks } = require('../services/catalogSeedService');
 
 async function listBooks(req, res, next) {
   try {
+    await ensureStarterBooksSeeded();
     const { page, limit, skip } = parsePagination(req.query, 12, 100);
     const search = String(req.query.search || '').trim();
     const category = String(req.query.category || '').trim();
@@ -337,10 +339,35 @@ async function deleteBook(req, res, next) {
   }
 }
 
+async function seedStarterCatalog(_req, res, next) {
+  try {
+    const result = await seedStarterBooks();
+    if (result.booksInserted > 0) {
+      await recordActivity({
+        type: 'book_added',
+        title: `Imported ${result.booksInserted} starter books`,
+        description: `Populated ${result.categoriesCount} categories with 10 books each`,
+        entityType: 'Book',
+      });
+    }
+    res.json({
+      success: true,
+      message:
+        result.booksInserted > 0
+          ? `Added ${result.booksInserted} books across ${result.categoriesCount} categories.`
+          : 'All 100 starter books across the 10 categories are already present.',
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listBooks,
   getBookById,
   createBook,
   updateBook,
   deleteBook,
+  seedStarterCatalog,
 };

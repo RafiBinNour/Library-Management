@@ -7,7 +7,8 @@
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
     "seed:admin": "node scripts/createAdmin.js",
-    "seed:categories": "node scripts/seedCategories.js"
+    "seed:categories": "node scripts/seedCategories.js",
+    "seed:books": "node scripts/seedBooks.js"
   },
   "keywords": [
     "library-management",

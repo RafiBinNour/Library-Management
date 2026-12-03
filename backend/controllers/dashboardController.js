@@ -7,9 +7,11 @@ const Author = require('../models/Author');
 const BorrowTransaction = require('../models/BorrowTransaction');
 const ActivityLog = require('../models/ActivityLog');
 const { syncOverdueTransactions } = require('../services/transactionService');
+const { ensureStarterBooksSeeded } = require('../services/catalogSeedService');
 
 async function getStats(_req, res, next) {
   try {
+    await ensureStarterBooksSeeded();
     await syncOverdueTransactions();
 
     const [
