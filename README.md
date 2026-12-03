@@ -253,6 +253,21 @@ npm start
 
 Open your browser at **http://localhost:5000** — unauthenticated requests automatically redirect to **`/login.html`**.
 
+### Deploying to Vercel
+
+This repository includes `vercel.json` and `api/index.js` so Express and `frontend/` deploy directly on Vercel:
+
+1. Create a free **MongoDB Atlas** cluster and allow network access (`0.0.0.0/0`) for Vercel serverless functions.
+2. In your Vercel Project **Settings → Environment Variables**, set:
+   - `MONGODB_URI` — your MongoDB Atlas connection string
+   - `JWT_SECRET` — a random 32+ character string
+   - `NODE_ENV=production`
+   - `COOKIE_SECURE=true`
+3. Run `npm run seed:admin` **once** locally pointing `.env`'s `MONGODB_URI` to the same MongoDB Atlas cluster so the initial owner account, settings, and 63 categories are created in the database.
+4. Redeploy on Vercel.
+
+> **Note on Uploaded Images on Vercel:** Vercel's serverless filesystem is read-only outside `/tmp`, so uploaded book covers/avatars/logos use `/tmp/uploads` (ephemeral across cold starts). For permanent local-disk image storage, deploy on a persistent Node host such as Render, Railway, or a VPS.
+
 ---
 
 ## 12. API Documentation
