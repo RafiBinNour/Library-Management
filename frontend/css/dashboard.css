@@ -3,15 +3,26 @@
    ========================================================================== */
 
 .app-shell {
+  width: 100%;
   min-height: 100vh;
   display: flex;
+}
+
+/* Prevent compact top-left FOUC before App.initShell() mounts sidebar & main wrapper */
+.app-shell > #page-content {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  padding: calc(var(--topbar-height) + 28px) 34px 36px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sidebar-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(16, 40, 42, 0.56);
-  backdrop-filter: blur(2px);
+  background: rgba(16, 40, 42, 0.52);
   z-index: 30;
   transition: opacity var(--transition);
 }
@@ -343,6 +354,7 @@ body.sidebar-collapsed .sidebar-profile {
 
 /* Main Column */
 .main {
+  flex: 1 1 auto;
   margin-left: var(--sidebar-width);
   width: calc(100% - var(--sidebar-width));
   min-width: 0;
@@ -530,14 +542,15 @@ body.sidebar-collapsed .sidebar-profile {
   box-shadow: var(--shadow-md);
   z-index: 50;
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translate3d(0, -6px, 0) scale(0.985);
+  transform-origin: top right;
   pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
 }
 
 .dropdown-menu.open {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
 }
 
@@ -648,13 +661,14 @@ body.sidebar-collapsed .sidebar-profile {
   height: 16px;
 }
 
-/* Main Content Wrapper */
+/* Main Content Wrapper — Full available workspace width next to sidebar */
 .content {
   width: 100%;
-  max-width: 1500px;
-  margin: 0 auto;
-  padding: 32px 34px 36px;
-  flex: 1;
+  max-width: 100%;
+  margin: 0;
+  padding: 28px 34px 36px;
+  flex: 1 0 auto;
+  min-width: 0;
 }
 
 .page-head {
@@ -850,11 +864,12 @@ body.sidebar-collapsed .sidebar-profile {
   border-radius: var(--radius-md);
   padding: 20px 22px;
   box-shadow: var(--shadow-sm);
+  contain: layout style;
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .stat-card:hover {
-  transform: translateY(-2px);
+  transform: translate3d(0, -2px, 0);
   box-shadow: var(--shadow-md);
   border-color: var(--border-strong);
 }
@@ -1097,9 +1112,9 @@ body.sidebar-collapsed .sidebar-profile {
 /* Footer */
 .app-footer {
   width: 100%;
-  max-width: 1500px;
-  margin: auto;
-  padding: 12px 34px 26px;
+  max-width: 100%;
+  margin: auto 0 0;
+  padding: 14px 34px 26px;
   color: var(--text-muted);
   font-size: 12px;
   display: flex;

@@ -80,7 +80,8 @@ body {
   }
 
   .detail-grid,
-  .two-col-layout {
+  .two-col-layout,
+  .two-col-layout.issue-layout {
     grid-template-columns: 1fr;
   }
 
@@ -127,6 +128,15 @@ body {
   body.sidebar-collapsed .main {
     margin-left: 0;
     width: 100%;
+  }
+
+  .app-shell > #page-content {
+    margin-left: 0;
+    padding: 78px 14px 28px;
+  }
+
+  .loan-schedule-preview {
+    grid-template-columns: 1fr;
   }
 
   .mobile-menu-btn {

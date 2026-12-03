@@ -43,6 +43,17 @@ const borrowTransactionSchema = new mongoose.Schema(
       required: [true, 'Due date is required.'],
       index: true,
     },
+    graceDays: {
+      type: Number,
+      min: 0,
+      max: 60,
+      default: 0,
+    },
+    graceEndDate: {
+      type: Date,
+      default: null,
+      index: true,
+    },
     returnDate: {
       type: Date,
       default: null,

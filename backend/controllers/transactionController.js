@@ -5,6 +5,7 @@ const LibrarySettings = require('../models/LibrarySettings');
 const { AppError } = require('../middleware/errorHandler');
 const { escapeRegex, toCSV, overdueDaysBetween, parsePagination } = require('../utils/helpers');
 const {
+  addCalendarDays,
   syncOverdueTransactions,
   calculateFine,
   issueBooks,
@@ -66,12 +67,17 @@ async function listIssued(req, res, next) {
 
     const enriched = items.map((tx) => {
       const lateDays = overdueDaysBetween(tx.dueDate);
-      const { chargeableDays, fineAmount: estimatedFine } = calculateFine(lateDays, settings);
+      const fineInfo = calculateFine(lateDays, settings, tx);
+      const graceEndDate = tx.graceEndDate || addCalendarDays(tx.dueDate, fineInfo.graceDays);
       return {
         ...tx,
         lateDays,
-        chargeableDays,
-        estimatedFine,
+        graceDays: fineInfo.graceDays,
+        graceEndDate,
+        inGracePeriod: fineInfo.inGracePeriod,
+        graceDaysRemaining: fineInfo.graceDaysRemaining,
+        chargeableDays: fineInfo.chargeableDays,
+        estimatedFine: fineInfo.fineAmount,
       };
     });
 
@@ -101,12 +107,16 @@ async function handleReturn(req, res, next) {
       notes,
     });
 
+    let message = 'Book returned successfully.';
+    if (result.fineAmount > 0) {
+      message = `Book returned (${result.chargeableDays}d chargeable · Fine ${result.currencySymbol}${result.fineAmount.toFixed(2)}).`;
+    } else if (result.inGracePeriod) {
+      message = `Book returned within ${result.graceDays}-day grace period — no fine charged.`;
+    }
+
     res.json({
       success: true,
-      message:
-        result.fineAmount > 0
-          ? `Book returned (${result.lateDays}d overdue · Fine ${result.currencySymbol}${result.fineAmount.toFixed(2)}).`
-          : 'Book returned successfully.',
+      message,
       data: result,
     });
   } catch (err) {
@@ -126,8 +136,18 @@ async function listOverdue(_req, res, next) {
 
     const enriched = items.map((tx) => {
       const lateDays = overdueDaysBetween(tx.dueDate);
-      const { chargeableDays, fineAmount: estimatedFine } = calculateFine(lateDays, settings);
-      return { ...tx, lateDays, chargeableDays, estimatedFine };
+      const fineInfo = calculateFine(lateDays, settings, tx);
+      const graceEndDate = tx.graceEndDate || addCalendarDays(tx.dueDate, fineInfo.graceDays);
+      return {
+        ...tx,
+        lateDays,
+        graceDays: fineInfo.graceDays,
+        graceEndDate,
+        inGracePeriod: fineInfo.inGracePeriod,
+        graceDaysRemaining: fineInfo.graceDaysRemaining,
+        chargeableDays: fineInfo.chargeableDays,
+        estimatedFine: fineInfo.fineAmount,
+      };
     });
 
     res.json({

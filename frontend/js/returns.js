@@ -67,6 +67,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         const memberId = tx.member?.memberId || tx.memberSnapshot?.memberId || '';
         const bookTitle = tx.book?.title || tx.bookSnapshot?.title || 'Unknown Book';
 
+        const statusHtml = tx.inGracePeriod
+          ? `
+              ${App.badge('Grace Period', 'grace')}
+              <div class="cell-sub" style="color:var(--warn-text);font-weight:600">
+                ${tx.lateDays}d past due · ${tx.graceDaysRemaining}d grace left · ${App.escapeHTML(App.formatMoney(0, currencySymbol))} fine
+              </div>
+            `
+          : `
+              ${App.badge(tx.status)}
+              ${
+                tx.chargeableDays > 0
+                  ? `<div class="cell-sub" style="color:var(--danger-text);font-weight:650">${tx.chargeableDays}d chargeable${tx.graceDays > 0 ? ` (${tx.graceDays}d grace)` : ''} · ${App.escapeHTML(App.formatMoney(tx.estimatedFine, currencySymbol))}</div>`
+                  : ''
+              }
+            `;
+
         return `
           <tr>
             <td class="mono">${App.escapeHTML(tx.transactionId)}</td>
@@ -79,15 +95,11 @@ document.addEventListener('DOMContentLoaded', async () => {
               <div class="cell-sub mono">${App.escapeHTML(tx.book?.isbn || tx.bookSnapshot?.isbn || '')}</div>
             </td>
             <td>${App.escapeHTML(App.formatDate(tx.issueDate))}</td>
-            <td>${App.escapeHTML(App.formatDate(tx.dueDate))}</td>
             <td>
-              ${App.badge(tx.status)}
-              ${
-                tx.lateDays > 0
-                  ? `<div class="cell-sub" style="color:var(--danger-text);font-weight:650">${tx.lateDays}d overdue · ${App.escapeHTML(App.formatMoney(tx.estimatedFine, currencySymbol))}</div>`
-                  : ''
-              }
+              <div>${App.escapeHTML(App.formatDate(tx.dueDate))}</div>
+              ${tx.graceDays > 0 ? `<div class="cell-sub">Grace ends ${App.escapeHTML(App.formatDate(tx.graceEndDate))}</div>` : ''}
             </td>
+            <td>${statusHtml}</td>
             <td>
               <button type="button" class="btn btn-sm" data-return-id="${App.escapeHTML(tx._id)}">
                 Return Book
@@ -111,16 +123,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     const memberName = tx.member?.fullName || tx.memberSnapshot?.fullName || 'Member';
     const memberCode = tx.member?.memberId || tx.memberSnapshot?.memberId || '';
 
+    const summaryRows = [
+      ['Transaction ID', tx.transactionId],
+      ['Member', `${memberName} (${memberCode})`],
+      ['Due Date', App.formatDate(tx.dueDate)],
+    ];
+    if (tx.graceDays > 0) {
+      summaryRows.push(['Grace Period Ends', `${App.formatDate(tx.graceEndDate)} (${tx.graceDays} free days)`]);
+    }
+    summaryRows.push([
+      'Chargeable Overdue Days',
+      tx.inGracePeriod ? '0 (Within Grace Period)' : String(tx.chargeableDays || 0),
+    ]);
+    summaryRows.push([
+      'Estimated Fine',
+      tx.inGracePeriod
+        ? `${App.formatMoney(0, currencySymbol)} (Grace Period)`
+        : App.formatMoney(tx.estimatedFine || 0, currencySymbol),
+    ]);
+
     const ok = await App.confirmAction({
       title: 'Confirm Book Return',
       message: `Mark “${bookTitle}” as returned today and restore 1 copy to available inventory?`,
-      summary: [
-        ['Transaction ID', tx.transactionId],
-        ['Member', `${memberName} (${memberCode})`],
-        ['Due Date', App.formatDate(tx.dueDate)],
-        ['Overdue Days', String(tx.lateDays || 0)],
-        ['Estimated Fine', App.formatMoney(tx.estimatedFine || 0, currencySymbol)],
-      ],
+      summary: summaryRows,
       confirmLabel: 'Confirm Return',
     });
     if (!ok) return;

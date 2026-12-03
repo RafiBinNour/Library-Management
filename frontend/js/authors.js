@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       authorsList = res.data || [];
       renderAuthors();
       App.refreshIcons();
+      App.observeReveals(grid);
     } catch (err) {
       App.toast(err.message || 'Failed to load authors.', 'error');
     }

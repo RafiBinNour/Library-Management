@@ -4,11 +4,13 @@
 
 /* Cards */
 .card {
+  width: 100%;
   background: var(--white);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
+  transition: box-shadow var(--transition), border-color var(--transition);
 }
 
 .card-header {
@@ -68,11 +70,13 @@
 
 .btn:hover:not(:disabled) {
   background: var(--primary-teal-hover);
-  transform: translateY(-1px);
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 6px 16px rgba(24, 61, 64, 0.12);
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
+  box-shadow: none;
 }
 
 .btn:disabled {
@@ -187,9 +191,15 @@
 
 .badge.issued,
 .badge.borrowed,
-.badge.warn {
+.badge.warn,
+.badge.grace {
   background: var(--warn-bg);
   color: var(--warn-text);
+}
+
+.badge.reference-only {
+  background: #F1EFEA;
+  color: #5C574D;
 }
 
 .badge.overdue,
@@ -335,10 +345,17 @@ tbody tr:hover {
 
 /* Book Cards Grid (optional toggle view) */
 .book-cards-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 18px;
   padding: 20px;
+}
+
+.book-cards-grid > .card:only-child,
+.book-cards-grid > .empty-state {
+  grid-column: 1 / -1;
+  width: 100%;
 }
 
 .book-card {
@@ -348,12 +365,14 @@ tbody tr:hover {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform var(--transition), box-shadow var(--transition);
+  contain: layout style;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .book-card:hover {
-  transform: translateY(-3px);
+  transform: translate3d(0, -3px, 0);
   box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
 }
 
 .book-card-cover {
@@ -410,9 +429,16 @@ tbody tr:hover {
 
 /* Category & Author Cards */
 .cards-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
+}
+
+.cards-grid > .card:only-child,
+.cards-grid > .empty-state {
+  grid-column: 1 / -1;
+  width: 100%;
 }
 
 .entity-card {
@@ -424,11 +450,12 @@ tbody tr:hover {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  contain: layout style;
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .entity-card:hover {
-  transform: translateY(-2px);
+  transform: translate3d(0, -2px, 0);
   box-shadow: var(--shadow-md);
   border-color: var(--border-strong);
 }
@@ -634,7 +661,7 @@ dialog.app-dialog {
   color: var(--text-primary);
   background: var(--white);
   overflow: auto;
-  animation: modalIn 0.2s ease-out;
+  animation: modalIn 0.24s var(--ease-out);
 }
 
 dialog.app-dialog.wide {
@@ -646,18 +673,17 @@ dialog.app-dialog.sm {
 }
 
 dialog.app-dialog::backdrop {
-  background: rgba(16, 40, 42, 0.56);
-  backdrop-filter: blur(2px);
+  background: rgba(16, 40, 42, 0.52);
 }
 
 @keyframes modalIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translate3d(0, 12px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 

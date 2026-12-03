@@ -139,6 +139,68 @@ window.App = (function createApp() {
     }
   }
 
+  let revealObserver = null;
+  function observeReveals(rootEl = document.getElementById('page-content')) {
+    if (!rootEl) return;
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const targets = rootEl.querySelectorAll(
+      '.hero, .stat-card, .card, .entity-card, .book-card'
+    );
+    if (!targets.length) return;
+
+    if (reduced || typeof window.IntersectionObserver !== 'function') {
+      targets.forEach((el) => {
+        el.classList.remove('reveal-item');
+        el.classList.add('reveal-visible');
+      });
+      return;
+    }
+
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('reveal-visible');
+            revealObserver.unobserve(entry.target);
+          });
+        },
+        { rootMargin: '0px 0px -24px 0px', threshold: 0.04 }
+      );
+    }
+
+    const viewportH = window.innerHeight || 900;
+    let visibleIdx = 0;
+
+    targets.forEach((el) => {
+      if (el.dataset.revealBound === '1') return;
+      el.dataset.revealBound = '1';
+
+      const rect = el.getBoundingClientRect();
+      // Above-the-fold items animate in immediately on the next frame with subtle stagger
+      if (rect.top < viewportH * 0.96) {
+        const delayMs = Math.min(visibleIdx * 32, 160);
+        visibleIdx += 1;
+        el.classList.add('reveal-item');
+        el.style.transitionDelay = `${delayMs}ms`;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.classList.add('reveal-visible');
+            setTimeout(() => {
+              el.style.transitionDelay = '';
+            }, 380 + delayMs);
+          });
+        });
+      } else {
+        el.classList.add('reveal-item');
+        revealObserver.observe(el);
+      }
+    });
+  }
+
   function debounce(fn, delay = 250) {
     let timer;
     return function debounced(...args) {
@@ -571,6 +633,7 @@ window.App = (function createApp() {
 
     bindShellEvents();
     refreshIcons();
+    observeReveals(document.getElementById('page-content'));
 
     // Hydrate UI chrome synchronously from sessionStorage so the page script starts
     // fetching its live MongoDB data immediately at t = 0 ms instead of waiting on /api/auth/me.
@@ -834,6 +897,7 @@ window.App = (function createApp() {
     confirmAction,
     renderPagination,
     refreshIcons,
+    observeReveals,
     loadNotifications,
     loadIssuedNavBadge,
     escapeHTML,
