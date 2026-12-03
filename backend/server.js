@@ -149,9 +149,21 @@ app.use(
   })
 );
 
-// Public static frontend stylesheets and scripts
+// Public static frontend stylesheets, scripts, and favicons
 app.use('/css', express.static(path.join(FRONTEND_DIR, 'css')));
 app.use('/js', express.static(path.join(FRONTEND_DIR, 'js')));
+app.get('/favicon.svg', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.sendFile(path.join(FRONTEND_DIR, 'favicon.svg'));
+});
+app.get('/favicon.ico', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.sendFile(path.join(FRONTEND_DIR, 'favicon.ico'));
+});
+app.get('/apple-touch-icon.png', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.sendFile(path.join(FRONTEND_DIR, 'apple-touch-icon.png'));
+});
 
 // Owner Login page
 app.get('/login', redirectIfAuthenticated, (_req, res) => {
