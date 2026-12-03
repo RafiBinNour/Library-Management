@@ -5,6 +5,7 @@ const Category = require('../models/Category');
 const LibrarySettings = require('../models/LibrarySettings');
 const { DEFAULT_CATEGORIES } = require('../utils/defaultCategories');
 const { AppError } = require('../middleware/errorHandler');
+const { ensureStarterBooksSeeded } = require('./catalogSeedService');
 
 let inFlightBootstrap = null;
 
@@ -117,6 +118,9 @@ async function ensureOwnerBootstrapped() {
         }
       }
     }
+
+    // Seed starter 10×10 books catalog once
+    await ensureStarterBooksSeeded();
 
     return owner;
   })().finally(() => {

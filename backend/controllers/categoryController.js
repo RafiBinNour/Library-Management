@@ -6,6 +6,7 @@ const { AppError } = require('../middleware/errorHandler');
 const { escapeRegex } = require('../utils/helpers');
 const { DEFAULT_CATEGORIES } = require('../utils/defaultCategories');
 const { recordActivity } = require('../services/activityService');
+const { ensureStarterBooksSeeded } = require('../services/catalogSeedService');
 
 const GROUP_PRIORITY = {
   'Programming Languages': 1,
@@ -16,6 +17,7 @@ const GROUP_PRIORITY = {
 
 async function listCategories(req, res, next) {
   try {
+    await ensureStarterBooksSeeded();
     const search = String(req.query.search || '').trim();
     const group = String(req.query.group || 'all').trim();
 
