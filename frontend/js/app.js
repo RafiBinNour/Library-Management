@@ -19,12 +19,55 @@ window.App = (function createApp() {
 
   const SHELL_CACHE_KEY = 'rbn_shell_cache';
   const SHELL_CACHE_TTL_MS = 15 * 60 * 1000;
-  const prefetchedHrefs = new Set();
+  const SPA_ROUTES = new Set([
+    '/',
+    '/index.html',
+    '/books.html',
+    '/book-details.html',
+    '/categories.html',
+    '/authors.html',
+    '/members.html',
+    '/member-details.html',
+    '/issue-books.html',
+    '/return-books.html',
+    '/history.html',
+    '/reports.html',
+    '/settings.html',
+  ]);
 
+  const pageRegistry = new Map();
+  const pageHtmlCache = new Map();
+  const pageFetchPromises = new Map();
+  const loadedScripts = new Set();
+
+  let shellMounted = false;
+  let spaBound = false;
+  let navSeq = 0;
+  let activeNavAbort = null;
   let currentAdmin = null;
   let currentSettings = null;
   let confirmResolver = null;
   let modalSubmitHandler = null;
+
+  function normalizeRoutePath(pathname = '/') {
+    const clean = String(pathname || '/').replace(/\/+$/, '') || '/';
+    return clean === '/' ? '/index.html' : clean;
+  }
+
+  function normalizeScriptKey(src) {
+    try {
+      const u = new URL(src, window.location.origin);
+      return u.origin === window.location.origin ? u.pathname : u.href;
+    } catch {
+      return src;
+    }
+  }
+
+  // Record scripts already present in the initial HTML document
+  document.querySelectorAll('script[src]').forEach((el) => {
+    const src = el.getAttribute('src');
+    if (src) loadedScripts.add(normalizeScriptKey(src));
+  });
 
   function readShellCache() {
     try {
@@ -64,14 +107,97 @@ window.App = (function createApp() {
     }
   }
 
+  function parsePageHtml(htmlText) {
+    const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+    const contentEl = doc.getElementById('page-content');
+    if (!contentEl) return null;
+
+    const scripts = [];
+    doc.querySelectorAll('script[src]').forEach((el) => {
+      const src = el.getAttribute('src');
+      if (!src) return;
+      const key = normalizeScriptKey(src);
+      if (key === '/js/app.js' || key === '/js/lucide.min.js') return;
+      scripts.push(src);
+    });
+
+    return { html: contentEl.innerHTML, scripts };
+  }
+
+  function fetchPagePayload(pathname, signal = null) {
+    const routeKey = normalizeRoutePath(pathname);
+    if (pageHtmlCache.has(routeKey)) {
+      return Promise.resolve(pageHtmlCache.get(routeKey));
+    }
+    if (!signal && pageFetchPromises.has(routeKey)) {
+      return pageFetchPromises.get(routeKey);
+    }
+
+    const reqPromise = fetch(routeKey, {
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'spa-nav' },
+      ...(signal ? { signal } : {}),
+    })
+      .then(async (res) => {
+        if (res.status === 401 || (res.redirected && res.url.includes('/login'))) {
+          const err = new Error('AUTH_REDIRECT');
+          err.code = 'AUTH_REDIRECT';
+          throw err;
+        }
+        if (!res.ok) throw new Error(`Failed to load page (${res.status})`);
+        const text = await res.text();
+        const parsed = parsePageHtml(text);
+        if (!parsed) throw new Error('Invalid page markup');
+        pageHtmlCache.set(routeKey, parsed);
+        return parsed;
+      })
+      .finally(() => {
+        pageFetchPromises.delete(routeKey);
+      });
+
+    if (!signal) {
+      pageFetchPromises.set(routeKey, reqPromise);
+    }
+    return reqPromise;
+  }
+
+  function loadScriptOnce(src) {
+    const key = normalizeScriptKey(src);
+    if (loadedScripts.has(key)) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = () => {
+        loadedScripts.add(key);
+        resolve();
+      };
+      s.onerror = () => reject(new Error(`Failed to load script: ${src}`));
+      document.head.appendChild(s);
+    });
+  }
+
   function prefetchPage(href) {
-    if (!href || prefetchedHrefs.has(href) || href === window.location.pathname) return;
-    prefetchedHrefs.add(href);
-    const link = document.createElement('link');
-    link.rel = 'prefetch';
-    link.as = 'document';
-    link.href = href;
-    document.head.appendChild(link);
+    if (!href) return;
+    const routeKey = normalizeRoutePath(href);
+    if (!SPA_ROUTES.has(routeKey) || pageHtmlCache.has(routeKey)) return;
+    fetchPagePayload(routeKey).catch(() => {});
+  }
+
+  function registerPage(routePath, initFn) {
+    const key = normalizeRoutePath(routePath);
+    pageRegistry.set(key, initFn);
+
+    // Run automatically on initial full-page load when matching current URL
+    if (!shellMounted && normalizeRoutePath(window.location.pathname) === key) {
+      const run = () => initFn();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', run, { once: true });
+      } else {
+        run();
+      }
+    }
   }
 
   /* ---------------------------- Helper Utils ----------------------------- */
@@ -452,11 +578,220 @@ window.App = (function createApp() {
 
   /* -------------------------- Dashboard Shell ---------------------------- */
 
+  function updateShellForRoute({ page, title, breadcrumb }) {
+    document.querySelectorAll('.sidebar-nav a[data-nav-id]').forEach((link) => {
+      const isActive = link.dataset.navId === page;
+      link.classList.toggle('active', isActive);
+      if (isActive) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    const bcEl = document.getElementById('breadcrumb-label');
+    if (bcEl) bcEl.textContent = breadcrumb || title;
+
+    applyIdentityToChrome(title);
+    refreshIcons();
+    observeReveals(document.getElementById('page-content'));
+  }
+
+  function getProgressBar() {
+    let bar = document.getElementById('spa-progress-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'spa-progress-bar';
+      bar.className = 'spa-progress-bar';
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+
+  async function navigate(targetUrl, { replace = false, fromPopstate = false } = {}) {
+    let url;
+    try {
+      url = new URL(targetUrl, window.location.origin);
+    } catch {
+      window.location.href = targetUrl;
+      return;
+    }
+
+    const routeKey = normalizeRoutePath(url.pathname);
+    if (url.origin !== window.location.origin || !SPA_ROUTES.has(routeKey)) {
+      window.location.href = url.href;
+      return;
+    }
+
+    // Same route & query: smooth-scroll to hash (or top) without re-fetching
+    const currentKey = normalizeRoutePath(window.location.pathname);
+    if (!fromPopstate && routeKey === currentKey && url.search === window.location.search) {
+      setMobileDrawer(false);
+      document.getElementById('notif-menu')?.classList.remove('open');
+      document.getElementById('profile-menu')?.classList.remove('open');
+      if (url.hash) {
+        const targetEl = document.querySelector(url.hash);
+        if (targetEl) {
+          history.replaceState({ spa: true }, '', url.pathname + url.search + url.hash);
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const mySeq = ++navSeq;
+    if (activeNavAbort) {
+      activeNavAbort.abort();
+      activeNavAbort = null;
+    }
+
+    // Close transient overlays cleanly before swapping content
+    setMobileDrawer(false);
+    document.getElementById('notif-menu')?.classList.remove('open');
+    document.getElementById('profile-menu')?.classList.remove('open');
+    document.getElementById('notif-trigger')?.setAttribute('aria-expanded', 'false');
+    document.getElementById('profile-trigger')?.setAttribute('aria-expanded', 'false');
+    closeModal();
+
+    const bar = getProgressBar();
+    let progressTimer = setTimeout(() => {
+      bar.classList.add('active');
+      bar.style.transform = 'scaleX(0.65)';
+    }, 60);
+
+    try {
+      const controller = new AbortController();
+      activeNavAbort = controller;
+
+      const payload = await fetchPagePayload(routeKey, pageHtmlCache.has(routeKey) ? null : controller.signal);
+      if (mySeq !== navSeq) return;
+
+      for (const scriptSrc of payload.scripts) {
+        await loadScriptOnce(scriptSrc);
+        if (mySeq !== navSeq) return;
+      }
+
+      const initFn = pageRegistry.get(routeKey);
+      if (typeof initFn !== 'function') {
+        window.location.href = url.href;
+        return;
+      }
+
+      if (!fromPopstate) {
+        const nextHref = url.pathname + url.search + url.hash;
+        if (replace) {
+          history.replaceState({ spa: true }, '', nextHref);
+        } else {
+          history.pushState({ spa: true }, '', nextHref);
+        }
+      }
+
+      const contentEl = document.getElementById('page-content');
+      if (!contentEl) {
+        window.location.href = url.href;
+        return;
+      }
+
+      // Swap ONLY #page-content innerHTML — Sidebar & Topbar never reload!
+      contentEl.classList.remove('page-enter');
+      contentEl.innerHTML = payload.html;
+      // Force single lightweight reflow to replay smooth fade+slide entrance
+      void contentEl.offsetWidth;
+      contentEl.classList.add('page-enter');
+
+      if (url.hash) {
+        const hashTarget = document.querySelector(url.hash);
+        if (hashTarget) {
+          hashTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      await initFn();
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      if (err && err.code === 'AUTH_REDIRECT') {
+        clearShellCache();
+        window.location.href = '/login.html';
+        return;
+      }
+      // Graceful fallback to full navigation on unexpected error
+      window.location.href = url.href;
+    } finally {
+      clearTimeout(progressTimer);
+      if (mySeq === navSeq) {
+        activeNavAbort = null;
+        if (bar.classList.contains('active')) {
+          bar.style.transform = 'scaleX(1)';
+          setTimeout(() => {
+            bar.classList.remove('active');
+            bar.style.transform = 'scaleX(0)';
+          }, 180);
+        }
+      }
+    }
+  }
+
+  function bindSpaRouter() {
+    if (spaBound) return;
+    spaBound = true;
+
+    // Intercept internal dashboard <a> clicks for zero-reload soft navigation
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const anchor = e.target.closest('a[href]');
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== '_self') return;
+      if (anchor.hasAttribute('download') || anchor.dataset.noSpa === '1') return;
+
+      const rawHref = anchor.getAttribute('href');
+      if (!rawHref || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) {
+        return;
+      }
+
+      let url;
+      try {
+        url = new URL(anchor.href, window.location.origin);
+      } catch {
+        return;
+      }
+
+      if (url.origin !== window.location.origin) return;
+      const routeKey = normalizeRoutePath(url.pathname);
+      if (!SPA_ROUTES.has(routeKey)) return;
+
+      e.preventDefault();
+      navigate(url.href);
+    });
+
+    // Browser Back / Forward buttons switch smoothly without reloading
+    window.addEventListener('popstate', () => {
+      navigate(window.location.href, { fromPopstate: true });
+    });
+  }
+
   async function initShell({ page, title, breadcrumb }) {
+    // Fast path: persistent shell is already mounted — update active tab & breadcrumb in 0 ms
+    if (shellMounted) {
+      updateShellForRoute({ page, title, breadcrumb });
+      return { admin: currentAdmin, settings: currentSettings };
+    }
+
     const root = document.getElementById('app-shell');
     if (!root) return null;
 
     const existingMainHTML = document.getElementById('page-content')?.innerHTML || '';
+    const initialRouteKey = normalizeRoutePath(window.location.pathname);
+    if (!pageHtmlCache.has(initialRouteKey)) {
+      pageHtmlCache.set(initialRouteKey, { html: existingMainHTML, scripts: [] });
+    }
 
     root.innerHTML = `
       <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
@@ -482,7 +817,7 @@ window.App = (function createApp() {
         <nav class="sidebar-nav" aria-label="Main navigation">
           ${NAV_ITEMS.map(
             (item) => `
-              <a href="${item.href}" class="${item.id === page ? 'active' : ''}" ${item.id === page ? 'aria-current="page"' : ''}>
+              <a href="${item.href}" data-nav-id="${item.id}" class="${item.id === page ? 'active' : ''}" ${item.id === page ? 'aria-current="page"' : ''}>
                 <i data-lucide="${item.icon}"></i>
                 <span>${escapeHTML(item.label)}</span>
                 ${item.badgeId ? `<span class="nav-badge" id="${item.badgeId}" hidden>0</span>` : ''}
@@ -631,7 +966,9 @@ window.App = (function createApp() {
       document.body.classList.add('sidebar-collapsed');
     }
 
+    shellMounted = true;
     bindShellEvents();
+    bindSpaRouter();
     refreshIcons();
     observeReveals(document.getElementById('page-content'));
 
@@ -649,7 +986,7 @@ window.App = (function createApp() {
         .then((meRes) => {
           currentAdmin = meRes.data.admin;
           currentSettings = meRes.data.settings;
-          applyIdentityToChrome(title);
+          applyIdentityToChrome(document.getElementById('breadcrumb-label')?.textContent || title);
           applyShellBadges(meRes.data.booksOnLoan, meRes.data.unreadNotifications);
           writeShellCache({
             admin: currentAdmin,
@@ -890,6 +1227,8 @@ window.App = (function createApp() {
 
   return {
     initShell,
+    registerPage,
+    navigate,
     api,
     toast,
     openModal,

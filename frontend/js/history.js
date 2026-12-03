@@ -3,7 +3,7 @@
    ========================================================================== */
 'use strict';
 
-document.addEventListener('DOMContentLoaded', async () => {
+App.registerPage('/history.html', async () => {
   const ctx = await App.initShell({ page: 'history', title: 'Borrowing History', breadcrumb: 'Borrowing History' });
   if (!ctx) return;
 

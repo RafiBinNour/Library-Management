@@ -124,6 +124,26 @@ img {
   outline-offset: 2px;
 }
 
+/* Subtle 2px top progress bar during first-time SPA route fetch */
+.spa-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--lime-accent), var(--primary-teal));
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  z-index: 120;
+  pointer-events: none;
+  transition: transform 0.25s var(--ease-out), opacity 0.18s ease;
+}
+
+.spa-progress-bar.active {
+  opacity: 1;
+}
+
 /* Smooth 60 FPS GPU-composited page entrance & scroll reveals */
 .page-enter {
   animation: fadeSlideUp 0.28s var(--ease-out) both;
