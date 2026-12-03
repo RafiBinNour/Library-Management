@@ -5,6 +5,21 @@ const { AppError } = require('../middleware/errorHandler');
 const { toPublicUploadPath, removeUploadedFile } = require('../middleware/upload');
 const { recordActivity } = require('../services/activityService');
 
+async function getPublicBranding(_req, res, next) {
+  try {
+    const settings = await LibrarySettings.getCached();
+    res.json({
+      success: true,
+      data: {
+        libraryName: settings.libraryName || "RBN's Library Workspace",
+        description: settings.description || '',
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function getSettings(_req, res, next) {
   try {
     const settings = await LibrarySettings.getOrCreate();
@@ -100,6 +115,7 @@ async function updateSettings(req, res, next) {
 }
 
 module.exports = {
+  getPublicBranding,
   getSettings,
   updateSettings,
 };

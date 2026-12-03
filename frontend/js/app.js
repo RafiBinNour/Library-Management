@@ -208,10 +208,11 @@ window.App = (function createApp() {
 
   /* -------------------------- Modal & Confirm ---------------------------- */
 
-  function openModal({ title, eyebrow = "RBN'S WORKSPACE", body, wide = false, onSubmit = null }) {
+  function openModal({ title, eyebrow, body, wide = false, onSubmit = null }) {
     const dialog = document.getElementById('app-modal');
     dialog.classList.toggle('wide', wide);
-    document.getElementById('app-modal-eyebrow').textContent = eyebrow;
+    const defaultEyebrow = (currentSettings?.libraryName || "RBN's Library Workspace").toUpperCase();
+    document.getElementById('app-modal-eyebrow').textContent = eyebrow || defaultEyebrow;
     document.getElementById('app-modal-title').textContent = title;
     const bodyEl = document.getElementById('app-modal-body');
 
@@ -370,9 +371,10 @@ window.App = (function createApp() {
   /* ------------------------------ Logout --------------------------------- */
 
   async function handleLogout() {
+    const libName = currentSettings?.libraryName || "RBN's Library Workspace";
     const ok = await confirmAction({
       title: 'Sign out',
-      message: "Are you sure you want to sign out of RBN's Library Workspace?",
+      message: `Are you sure you want to sign out of ${libName}?`,
       confirmLabel: 'Sign out',
     });
     if (!ok) return;
@@ -399,7 +401,7 @@ window.App = (function createApp() {
 
       <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
         <div class="sidebar-top">
-          <a class="brand" href="/index.html" aria-label="RBN's Library Workspace">
+          <a class="brand" id="sidebar-brand-link" href="/index.html" aria-label="RBN's Library Workspace">
             <span class="brand-mark" id="brand-mark">
               <i data-lucide="book-open"></i>
             </span>
@@ -634,11 +636,26 @@ window.App = (function createApp() {
 
   function applyIdentityToChrome(pageTitle) {
     if (currentSettings) {
-      const libName = currentSettings.libraryName || "RBN's Library Workspace";
+      const libName = String(currentSettings.libraryName || "RBN's Library Workspace").trim();
       document.title = `${pageTitle} — ${libName}`;
       document.getElementById('top-library-name').textContent = libName;
       document.getElementById('footer-brand').textContent = `${libName} · Your library, beautifully organized.`;
-      document.getElementById('sidebar-brand-name').textContent = libName.split(' ')[0] || "RBN's";
+
+      const sidebarNameEl = document.getElementById('sidebar-brand-name');
+      if (sidebarNameEl) {
+        sidebarNameEl.textContent = libName;
+        sidebarNameEl.title = libName;
+        sidebarNameEl.style.fontSize = libName.length > 16 ? '15px' : libName.length > 11 ? '17px' : '';
+      }
+
+      const brandLink = document.getElementById('sidebar-brand-link');
+      if (brandLink) brandLink.setAttribute('aria-label', libName);
+
+      try {
+        window.sessionStorage.setItem('rbn_brand_name', libName);
+      } catch {
+        // ignore
+      }
 
       if (currentSettings.libraryLogo) {
         document.getElementById('brand-mark').innerHTML =
