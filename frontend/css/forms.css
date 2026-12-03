@@ -1,0 +1,284 @@
+/* ==========================================================================
+   Forms, Inputs, Upload Dropzones, Multi-Book Issue Picker
+   ========================================================================== */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #8A9A94;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--primary-teal);
+  box-shadow: var(--focus-ring);
+}
+
+.textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrap svg {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input-wrap .input {
+  padding-left: 36px;
+}
+
+/* Password Input with Eye Toggle */
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap .input {
+  padding-right: 42px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+}
+
+.password-toggle:hover {
+  background: var(--cream-bg);
+  color: var(--text-primary);
+}
+
+.password-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Checkbox Row */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.checkbox-row input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary-teal);
+  cursor: pointer;
+}
+
+/* Error & Help Text */
+.form-error {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  border: 1px solid #F2CBC7;
+  color: var(--danger-text);
+  font-size: 13px;
+  font-weight: 550;
+  margin-bottom: 16px;
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+.form-help {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+/* Image Upload Preview */
+.upload-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed #C3D4CB;
+  background: var(--cream-bg);
+}
+
+.upload-preview {
+  width: 56px;
+  height: 70px;
+  border-radius: 6px;
+  background: var(--sage-green);
+  color: var(--deep-teal);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+}
+
+.upload-preview.square {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Selected Books List on Issue Page */
+.selected-books-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.selected-book-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--cream-bg);
+  border: 1px solid var(--border-color);
+  font-size: 13px;
+}
+
+.selected-book-chip strong {
+  display: block;
+}
+
+.selected-book-chip small {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+}
+
+.picker-results {
+  margin-top: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+}
+
+.picker-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border: 0;
+  border-bottom: 1px solid #F1F5F2;
+  background: transparent;
+  text-align: left;
+  transition: background var(--transition);
+}
+
+.picker-item:last-child {
+  border-bottom: 0;
+}
+
+.picker-item:hover:not(:disabled) {
+  background: var(--cream-bg);
+}
+
+.picker-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Two-Column Settings / Forms */
+.two-col-layout {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
