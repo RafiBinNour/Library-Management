@@ -39,6 +39,33 @@ document.addEventListener('DOMContentLoaded', async () => {
   hydrateSettings(settings);
   hydrateProfile(admin);
 
+  // Ensure the settings form reflects the freshest MongoDB document even when shell hydrated from cache
+  App.api('/api/settings')
+    .then((res) => {
+      if (res?.data) {
+        App.setSettings(res.data);
+        hydrateSettings(res.data);
+      }
+    })
+    .catch(() => {});
+
+  // Live visual preview of Library Name in sidebar, header & tab title while typing (persisted on Save)
+  document.getElementById('set-libraryName').addEventListener('input', (e) => {
+    const draft = e.target.value.trim();
+    if (!draft) return;
+    document.title = `Settings — ${draft}`;
+    const topEl = document.getElementById('top-library-name');
+    if (topEl) topEl.textContent = draft;
+    const footerEl = document.getElementById('footer-brand');
+    if (footerEl) footerEl.textContent = `${draft} · Your library, beautifully organized.`;
+    const sideEl = document.getElementById('sidebar-brand-name');
+    if (sideEl) {
+      sideEl.textContent = draft;
+      sideEl.title = draft;
+      sideEl.style.fontSize = draft.length > 16 ? '15px' : draft.length > 11 ? '17px' : '';
+    }
+  });
+
   document.getElementById('set-libraryLogo').addEventListener('change', (e) => {
     const f = e.target.files?.[0];
     if (f) document.getElementById('logo-preview').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Logo preview">`;
@@ -53,6 +80,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('library-settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalHTML = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span> Saving...';
+    }
+
     const fd = new FormData(form);
     fd.set('allowOverdueBorrowing', String(document.getElementById('set-allowOverdue').checked));
     if (!fd.get('libraryLogo')?.size) fd.delete('libraryLogo');
@@ -64,6 +98,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       App.toast(res.message, 'success');
     } catch (err) {
       App.toast(err.message, 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHTML;
+        App.refreshIcons();
+      }
     }
   });
 
