@@ -708,6 +708,10 @@ window.App = (function createApp() {
 
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {
       const isOpen = document.getElementById('sidebar').classList.contains('open');
+      if (!isOpen) {
+        document.getElementById('notif-menu')?.classList.remove('open');
+        document.getElementById('profile-menu')?.classList.remove('open');
+      }
       setMobileDrawer(!isOpen);
     });
 
