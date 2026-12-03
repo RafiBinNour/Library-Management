@@ -83,6 +83,10 @@ const librarySettingsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    starterBooksSeedVersion: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true }
 );

@@ -7,7 +7,9 @@ const LibrarySettings = require('../models/LibrarySettings');
 const { DEFAULT_CATEGORIES } = require('../utils/defaultCategories');
 const { DEFAULT_BOOKS } = require('../utils/defaultBooks');
 
-let seededInProcess = false;
+const CATALOG_SEED_VERSION = 2;
+
+let seededVersionInProcess = 0;
 let inFlightSeed = null;
 
 /**
@@ -122,39 +124,48 @@ async function seedStarterBooks() {
 }
 
 /**
- * Atomically seeds the 10×10 starter book catalog exactly once per database.
- * Safe under concurrent Vercel cold starts; never re-adds books deleted later.
+ * Atomically seeds the starter book catalog once per catalog version.
+ * Safe under concurrent Vercel cold starts; upgrades existing v1 DBs cleanly
+ * by inserting only missing ISBNs, and never re-adds books deleted later.
  */
 async function ensureStarterBooksSeeded() {
-  if (seededInProcess) return null;
+  if (seededVersionInProcess >= CATALOG_SEED_VERSION) return null;
   if (inFlightSeed) return inFlightSeed;
 
   inFlightSeed = (async () => {
     await LibrarySettings.getOrCreate();
 
     const claimed = await LibrarySettings.findOneAndUpdate(
-      { singletonKey: 'default', starterBooksSeeded: { $ne: true } },
-      { $set: { starterBooksSeeded: true } },
+      {
+        singletonKey: 'default',
+        $or: [
+          { starterBooksSeedVersion: { $lt: CATALOG_SEED_VERSION } },
+          { starterBooksSeedVersion: { $exists: false } },
+        ],
+      },
+      { $set: { starterBooksSeeded: true, starterBooksSeedVersion: CATALOG_SEED_VERSION } },
       { new: false }
     );
 
     if (!claimed) {
-      seededInProcess = true;
+      seededVersionInProcess = CATALOG_SEED_VERSION;
       return null;
     }
 
+    const previousVersion = Number(claimed.starterBooksSeedVersion || 0);
+
     try {
       const result = await seedStarterBooks();
-      seededInProcess = true;
+      seededVersionInProcess = CATALOG_SEED_VERSION;
       console.log(
-        `[CatalogSeed] Ready: ${result.booksInserted} books added across ${result.categoriesCount} categories (${result.authorsCreated} authors).`
+        `[CatalogSeed] v${CATALOG_SEED_VERSION} ready: ${result.booksInserted} new books added (${result.totalCatalog} total across ${result.categoriesCount} categories, ${result.authorsCreated} new authors).`
       );
       return result;
     } catch (err) {
-      // Roll back the flag if seeding failed so the next request retries
+      // Roll back the version if seeding failed so the next request retries
       await LibrarySettings.updateOne(
         { singletonKey: 'default' },
-        { $set: { starterBooksSeeded: false } }
+        { $set: { starterBooksSeedVersion: previousVersion } }
       ).catch(() => {});
       throw err;
     }
@@ -166,6 +177,7 @@ async function ensureStarterBooksSeeded() {
 }
 
 module.exports = {
+  CATALOG_SEED_VERSION,
   seedStarterBooks,
   ensureStarterBooksSeeded,
 };

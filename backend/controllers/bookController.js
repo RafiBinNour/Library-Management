@@ -355,7 +355,7 @@ async function seedStarterCatalog(_req, res, next) {
       message:
         result.booksInserted > 0
           ? `Added ${result.booksInserted} books across ${result.categoriesCount} categories.`
-          : 'All 100 starter books across the 10 categories are already present.',
+          : `All ${result.totalCatalog} starter books across ${result.categoriesCount} categories are already present.`,
       data: result,
     });
   } catch (err) {
